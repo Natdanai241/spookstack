@@ -1,0 +1,3741 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>SpookStack: หอคอยวิญญาณหลอน 3 มิติ</title>
+  <style>
+    :root {
+      --bg-dark: #110921;
+      --bg-surface: #1e1236;
+      --bg-card: #291947;
+      --border-color: #553788;
+      --border-highlight: #f59e0b;
+      --text-main: #fdf4ff;
+      --text-muted: #d8b4fe;
+      
+      /* Theme suits (Spirits) colors - Spooky & Cute vibrant palette */
+      --color-phantom: #a855f7; /* Cute Lavender-Purple Ghost */
+      --color-vampire: #f43f5e; /* Berry-Crimson Bat */
+      --color-mummy: #eab308;   /* Warm Honey-Gold Scarab */
+      --color-wisp: #06b6d4;    /* Ectoplasm Mint-Cyan Flame */
+      
+      --pumpkin-orange: #fb923c;
+      --pumpkin-deep: #ea580c;
+      --accent-green: #34d399;
+      --accent-glow: rgba(192, 132, 252, 0.45);
+      --font-family: "Prompt", "Kanit", "Noto Sans Thai", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      font-family: var(--font-family);
+      overflow: hidden;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Spooky-Cute Haunted Mansion Ambient Backdrop */
+    .spooky-ambient-bg {
+      position: absolute;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background:
+        radial-gradient(circle at 78% 18%, rgba(253, 224, 71, 0.16) 0%, rgba(251, 146, 60, 0.06) 22%, transparent 48%),
+        radial-gradient(circle at 50% 42%, #2e1557 0%, #190c33 52%, #0c061a 100%);
+      z-index: -3;
+      overflow: hidden;
+    }
+
+    .haunted-scene-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -2;
+      pointer-events: none;
+    }
+
+    .mist-container {
+      position: absolute;
+      top: 0; left: 0; width: 100%; height: 100%;
+      opacity: 0.35;
+      background-image:
+        radial-gradient(circle, rgba(253, 224, 71, 0.45) 1.5px, transparent 2px),
+        radial-gradient(circle, rgba(45, 212, 191, 0.35) 2px, transparent 3px),
+        radial-gradient(circle, rgba(216, 180, 254, 0.3) 1.5px, transparent 2.5px);
+      background-size: 140px 140px, 210px 190px, 95px 110px;
+      background-position: 0 0, 40px 60px, 80px 20px;
+      z-index: -1;
+      pointer-events: none;
+      animation: drift 26s linear infinite;
+    }
+
+    @keyframes drift {
+      from { background-position: 0 0, 40px 60px, 80px 20px; }
+      to { background-position: 140px -140px, 250px -130px, 175px -90px; }
+    }
+
+    @keyframes floatCuteGhost {
+      0%, 100% { transform: translateY(0px) rotate(-2deg); }
+      50% { transform: translateY(-12px) rotate(3deg); }
+    }
+
+    @keyframes flutterBat {
+      0%, 100% { transform: translate(0, 0) scale(1) rotate(-4deg); }
+      50% { transform: translate(6px, -8px) scale(1.06) rotate(5deg); }
+    }
+
+    @keyframes candleFlicker {
+      0%, 100% { opacity: 0.92; }
+      50% { opacity: 0.65; }
+    }
+
+    .ghost-float-1 { animation: floatCuteGhost 4.5s ease-in-out infinite; transform-origin: center; }
+    .ghost-float-2 { animation: floatCuteGhost 5.6s ease-in-out infinite 1.2s; transform-origin: center; }
+    .bat-flutter-1 { animation: flutterBat 3.4s ease-in-out infinite; transform-origin: center; }
+    .bat-flutter-2 { animation: flutterBat 4.1s ease-in-out infinite 0.9s; transform-origin: center; }
+    .window-glow { animation: candleFlicker 2.8s ease-in-out infinite; }
+
+    /* Audio controllers */
+    .top-controls {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      display: flex;
+      gap: 8px;
+      z-index: 100;
+    }
+
+    .control-btn {
+      background: linear-gradient(180deg, #3b2366 0%, #22133d 100%);
+      border: 2px solid #7c4dff;
+      color: var(--text-main);
+      border-radius: 50%;
+      width: 42px;
+      height: 42px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 18px;
+      transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 0 4px 0 #140a26, 0 6px 14px rgba(0,0,0,0.55), inset 0 1px 1px rgba(255,255,255,0.25);
+    }
+
+    .control-btn:hover {
+      border-color: var(--pumpkin-orange);
+      transform: translateY(-2px) scale(1.07);
+      box-shadow: 0 6px 0 #140a26, 0 0 16px rgba(251, 146, 60, 0.65);
+    }
+
+    .control-btn:active {
+      transform: translateY(2px) scale(0.97);
+      box-shadow: 0 2px 0 #140a26;
+    }
+
+    /* Views container */
+    .view-container {
+      flex: 1;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      width: 100%;
+    }
+
+    .screen {
+      position: absolute;
+      top: 0; left: 0; width: 100%; height: 100%;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 10;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    /* Typography and Titles - Spooky & Cute Storybook Header */
+    h1.game-title {
+      font-size: 3.1rem;
+      font-weight: 900;
+      text-align: center;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      background: linear-gradient(180deg, #fff7ed 0%, #fde047 38%, #fb923c 78%, #f43f5e 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 4px 0 #3b0764) drop-shadow(0 8px 20px rgba(251, 146, 60, 0.45));
+    }
+
+    .subtitle {
+      color: #f3e8ff;
+      font-size: 1.08rem;
+      font-weight: 600;
+      margin-bottom: 24px;
+      text-align: center;
+      letter-spacing: 0.5px;
+      background: rgba(24, 12, 46, 0.72);
+      border: 1px solid rgba(216, 180, 254, 0.35);
+      padding: 6px 18px;
+      border-radius: 999px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Tactile 3D Haunted-Cute Buttons */
+    .btn {
+      background: linear-gradient(180deg, #3c246b 0%, #261547 100%);
+      border: 2px solid #7e57c2;
+      color: var(--text-main);
+      padding: 13px 26px;
+      font-size: 1rem;
+      font-weight: 700;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: all 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      box-shadow: 0 5px 0 #150b2b, 0 8px 18px rgba(0,0,0,0.45), inset 0 1px 1px rgba(255,255,255,0.22);
+      outline: none;
+    }
+
+    .btn:hover:not(:disabled) {
+      border-color: #fde047;
+      background: linear-gradient(180deg, #4c2e85 0%, #311b59 100%);
+      transform: translateY(-2px);
+      box-shadow: 0 7px 0 #150b2b, 0 0 18px rgba(250, 204, 21, 0.4), inset 0 1px 2px rgba(255,255,255,0.3);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #150b2b, 0 3px 8px rgba(0,0,0,0.4);
+    }
+
+    .btn-primary {
+      background: linear-gradient(180deg, #fb923c 0%, #ea580c 100%);
+      border-color: #fde047;
+      color: #fff;
+      text-shadow: 0 2px 3px rgba(67, 20, 7, 0.65);
+      box-shadow: 0 5px 0 #9a3412, 0 8px 20px rgba(234, 88, 12, 0.45), inset 0 2px 1px rgba(255,255,255,0.35);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(180deg, #fdba74 0%, #f97316 100%);
+      border-color: #fef08a;
+      box-shadow: 0 7px 0 #9a3412, 0 0 24px rgba(251, 146, 60, 0.7), inset 0 2px 2px rgba(255,255,255,0.45);
+    }
+
+    .btn-primary:active:not(:disabled) {
+      box-shadow: 0 2px 0 #9a3412;
+    }
+
+    .btn-danger {
+      background: linear-gradient(180deg, #fb7185 0%, #e11d48 100%);
+      border-color: #fecdd3;
+      box-shadow: 0 5px 0 #881337, 0 8px 16px rgba(225, 29, 72, 0.4);
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: linear-gradient(180deg, #fda4af 0%, #f43f5e 100%);
+      box-shadow: 0 7px 0 #881337, 0 0 18px rgba(244, 63, 94, 0.55);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none !important;
+      box-shadow: 0 3px 0 #150b2b !important;
+    }
+
+    /* Haunted Manor Portrait Card Panels */
+    .menu-card {
+      background: linear-gradient(180deg, rgba(42, 24, 74, 0.94) 0%, rgba(24, 13, 46, 0.96) 100%);
+      border: 2px solid #8b5cf6;
+      border-radius: 24px;
+      padding: 28px;
+      width: 100%;
+      max-width: 440px;
+      box-shadow:
+        0 18px 40px rgba(0, 0, 0, 0.72),
+        0 0 0 4px rgba(251, 146, 60, 0.16),
+        inset 0 2px 0 rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(12px);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      position: relative;
+    }
+
+    /* Player Setup Elements */
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .input-group label {
+      font-size: 0.92rem;
+      color: #f3e8ff;
+      font-weight: 600;
+    }
+
+    .input-field {
+      background: rgba(15, 8, 30, 0.88);
+      border: 2px solid #5b3a96;
+      padding: 12px 14px;
+      border-radius: 12px;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 600;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+
+    .input-field:focus {
+      border-color: var(--pumpkin-orange);
+      box-shadow: 0 0 12px rgba(251, 146, 60, 0.4);
+    }
+
+    /* Toggle select style */
+    .toggle-group {
+      display: flex;
+      background: rgba(15, 8, 30, 0.85);
+      border-radius: 14px;
+      padding: 5px;
+      border: 2px solid #4c2d82;
+      gap: 4px;
+    }
+
+    .toggle-item {
+      flex: 1;
+      text-align: center;
+      padding: 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      transition: all 0.2s ease;
+    }
+
+    .toggle-item.active {
+      background: linear-gradient(180deg, #a855f7 0%, #7e22ce 100%);
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(168, 85, 247, 0.5), inset 0 1px 1px rgba(255,255,255,0.35);
+    }
+
+    /* Lobby View UI */
+    .lobby-header {
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    .lobby-code-display {
+      background: rgba(251, 146, 60, 0.14);
+      border: 2px dashed var(--pumpkin-orange);
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 1.65rem;
+      font-weight: 900;
+      letter-spacing: 5px;
+      color: #fde047;
+      margin: 10px 0;
+      text-align: center;
+      cursor: pointer;
+      text-shadow: 0 2px 8px rgba(251, 146, 60, 0.45);
+    }
+
+    .players-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: rgba(14, 7, 28, 0.72);
+      border: 1px solid rgba(168, 85, 247, 0.3);
+      border-radius: 14px;
+      padding: 14px;
+      max-height: 220px;
+      overflow-y: auto;
+      margin-bottom: 12px;
+    }
+
+    .player-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 12px;
+      background: rgba(255,255,255,0.05);
+      border-radius: 10px;
+      border: 1px solid rgba(216, 180, 254, 0.16);
+      font-weight: 600;
+    }
+
+    .player-row.host::after {
+      content: '👑 โฮสต์';
+      font-size: 0.8rem;
+      color: #fde047;
+      background: rgba(234, 179, 8, 0.2);
+      border: 1px solid rgba(250, 204, 21, 0.4);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    /* SpookStack 3D Game Board Layout */
+    .game-layout {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+      position: relative;
+    }
+
+    .game-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 108px 10px 16px; /* Right space prevents overlap with audio buttons */
+      background: linear-gradient(180deg, rgba(35, 19, 64, 0.96) 0%, rgba(22, 11, 42, 0.92) 100%);
+      border-bottom: 2px solid #583594;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+      z-index: 20;
+      min-height: 62px;
+    }
+
+    /* Main Table 3D Arena */
+    .table-arena {
+      flex: 1;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      cursor: grab;
+      background: radial-gradient(ellipse at 50% 52%, rgba(88, 28, 135, 0.28) 0%, rgba(17, 9, 33, 0.15) 65%, transparent 100%);
+    }
+
+    .table-arena:active {
+      cursor: grabbing;
+    }
+
+    /* Isometric 3D Container */
+    .isometric-container {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 420px;
+      height: 420px;
+      --zoom: 1;
+      --pan-x: 0px;
+      --pan-y: 0px;
+      transform: translate(calc(-50% + var(--pan-x)), calc(-50% + var(--pan-y))) scale(var(--zoom));
+      transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .isometric-container.dragging {
+      transition: none;
+    }
+
+    /* Cute Haunted Mansion Summoning Rug / Magic Circle */
+    .summoning-circle {
+      position: absolute;
+      width: 330px;
+      height: 210px;
+      border: 3px dashed rgba(251, 146, 60, 0.55);
+      border-radius: 50%;
+      left: 35px;
+      top: 90px;
+      background: radial-gradient(ellipse at center, rgba(168, 85, 247, 0.22) 0%, rgba(251, 146, 60, 0.08) 58%, transparent 75%);
+      box-shadow: 0 0 35px rgba(168, 85, 247, 0.35), inset 0 0 25px rgba(251, 146, 60, 0.22);
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .summoning-circle::after {
+      content: '';
+      position: absolute;
+      width: 256px;
+      height: 158px;
+      border: 2px dotted rgba(253, 224, 71, 0.45);
+      border-radius: 50%;
+    }
+
+    /* Interactive Game Board UI overlay */
+    .board-controls {
+      position: absolute;
+      bottom: 16px;
+      right: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+      z-index: 30;
+    }
+
+    .board-badge {
+      background: linear-gradient(180deg, rgba(40, 22, 72, 0.95) 0%, rgba(22, 12, 42, 0.95) 100%);
+      border: 2px solid #7c4dff;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.55);
+      color: #fdf4ff;
+    }
+
+    /* Opponents HUD overlay */
+    .opponents-hud {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 30;
+      pointer-events: none;
+    }
+
+    .opponent-badge {
+      pointer-events: auto;
+      background: linear-gradient(135deg, rgba(38, 22, 68, 0.94) 0%, rgba(23, 13, 44, 0.94) 100%);
+      border: 1.5px solid #5b3a96;
+      border-left: 5px solid #a78bfa;
+      padding: 7px 12px;
+      border-radius: 12px;
+      min-width: 156px;
+      box-shadow: 0 6px 14px rgba(0,0,0,0.45);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      transition: all 0.3s ease;
+    }
+
+    .opponent-badge.active-turn {
+      border-color: var(--pumpkin-orange);
+      border-left-color: #fde047;
+      box-shadow: 0 0 18px rgba(251, 146, 60, 0.55);
+      background: linear-gradient(135deg, rgba(66, 32, 98, 0.96) 0%, rgba(38, 18, 66, 0.96) 100%);
+      transform: translateX(4px);
+    }
+
+    .opponent-name {
+      font-size: 0.86rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .opponent-cards {
+      font-size: 0.8rem;
+      color: #e9d5ff;
+    }
+
+    /* Player's hand panel at bottom - Cozy Haunted Manor Wooden/Velvet Shelf */
+    .player-panel {
+      background: linear-gradient(180deg, rgba(36, 20, 66, 0.97) 0%, rgba(19, 10, 38, 0.99) 100%);
+      border-top: 2px solid #8b5cf6;
+      padding: 10px 14px 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      z-index: 20;
+      box-shadow: 0 -10px 28px rgba(0,0,0,0.65), inset 0 2px 0 rgba(253, 224, 71, 0.22);
+    }
+
+    .player-panel-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+    }
+
+    .hand-scroll {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      padding: 14px 6px 12px 6px;
+      scrollbar-width: thin;
+      scrollbar-color: #7c4dff transparent;
+      scroll-behavior: smooth;
+      flex: 1;
+    }
+
+    /* Beautiful 3D Hex Cube Card representation */
+    .hex-cube-wrapper {
+      flex-shrink: 0;
+      width: 84px;
+      height: 96px;
+      position: relative;
+      cursor: pointer;
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.22s ease;
+      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.55));
+    }
+
+    .hex-cube-wrapper:hover {
+      transform: translateY(-10px) scale(1.06);
+      filter: drop-shadow(0 12px 16px rgba(251, 146, 60, 0.45));
+    }
+
+    .hex-cube-wrapper.selected {
+      transform: translateY(-14px) scale(1.11);
+      filter: drop-shadow(0 0 14px #fde047) drop-shadow(0 14px 20px rgba(0,0,0,0.7));
+    }
+
+    .iso-cube {
+      width: 100%;
+      height: 100%;
+      position: absolute;
+    }
+
+    /* Isometric placement preview */
+    .preview-ghost {
+      opacity: 0.78;
+      animation: pulse-glow 1.5s infinite ease-in-out;
+    }
+
+    @keyframes pulse-glow {
+      0% { filter: drop-shadow(0 0 6px rgba(52, 211, 153, 0.6)); }
+      50% { filter: drop-shadow(0 0 16px rgba(250, 204, 21, 0.95)); }
+      100% { filter: drop-shadow(0 0 6px rgba(52, 211, 153, 0.6)); }
+    }
+
+    /* Draw deck pile styling - Cute Haunted Grimoire Stack */
+    .deck-pile {
+      width: 74px;
+      height: 86px;
+      flex-shrink: 0;
+      background: linear-gradient(145deg, #4c2882 0%, #241142 100%);
+      border: 2px solid #c084fc;
+      border-radius: 14px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow:
+        0 5px 0 #160a2b,
+        0 -3px 0 #351a61,
+        0 -6px 0 #fb923c,
+        0 8px 16px rgba(0,0,0,0.55);
+      transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .deck-pile:hover {
+      border-color: #fde047;
+      transform: translateY(-3px) scale(1.04);
+      box-shadow:
+        0 7px 0 #160a2b,
+        0 -3px 0 #4c2882,
+        0 -6px 0 #fde047,
+        0 0 18px rgba(251, 146, 60, 0.55);
+    }
+
+    .deck-count {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: #fde047;
+      margin-top: 3px;
+      background: rgba(15, 8, 30, 0.65);
+      padding: 1px 8px;
+      border-radius: 999px;
+    }
+
+    /* Popup/Modals */
+    .modal-overlay {
+      position: absolute;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(10, 5, 22, 0.86);
+      backdrop-filter: blur(8px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal-content {
+      background: linear-gradient(180deg, #2d1954 0%, #1a0d33 100%);
+      border: 2px solid #fb923c;
+      border-radius: 22px;
+      padding: 24px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 25px 50px rgba(0,0,0,0.85), 0 0 25px rgba(251, 146, 60, 0.3);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      animation: zoomIn 0.3s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+    }
+
+    @keyframes zoomIn {
+      from { transform: scale(0.9); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    /* Special card indicators / Action messages */
+    .magic-alert {
+      position: absolute;
+      top: 18%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: linear-gradient(135deg, #7e22ce 0%, #ea580c 100%);
+      border: 2px solid #fde047;
+      padding: 12px 24px;
+      border-radius: 999px;
+      color: #fff;
+      font-weight: 800;
+      font-size: 1.05rem;
+      text-align: center;
+      max-width: 90%;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.6), 0 0 24px rgba(251, 146, 60, 0.65);
+      pointer-events: none;
+      z-index: 90;
+      opacity: 0;
+      transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .magic-alert.show {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1.06);
+    }
+
+    /* Tutorial Step UI overlay */
+    .tutorial-overlay {
+      position: absolute;
+      bottom: 220px;
+      left: 16px;
+      right: 16px;
+      max-width: 540px;
+      margin: 0 auto;
+      background: linear-gradient(180deg, rgba(44, 24, 78, 0.97) 0%, rgba(25, 13, 48, 0.98) 100%);
+      border: 2px solid var(--pumpkin-orange);
+      border-radius: 18px;
+      padding: 16px 18px;
+      z-index: 40;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.72), 0 0 20px rgba(251, 146, 60, 0.3);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .tutorial-step-dots {
+      display: flex;
+      gap: 6px;
+      justify-content: center;
+    }
+
+    .tutorial-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.22);
+    }
+
+    .tutorial-dot.active {
+      background: var(--pumpkin-orange);
+      box-shadow: 0 0 8px var(--pumpkin-orange);
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 600px) {
+      h1.game-title {
+        font-size: 2.2rem;
+      }
+      .subtitle {
+        font-size: 0.92rem;
+        margin-bottom: 18px;
+      }
+      .menu-card {
+        padding: 20px;
+      }
+      .game-header {
+        padding: 8px 100px 8px 10px;
+      }
+      .hex-cube-wrapper {
+        width: 72px;
+        height: 83px;
+      }
+      .control-btn {
+        width: 38px;
+        height: 38px;
+        font-size: 16px;
+      }
+    }
+
+    /* Grid overlay on the Table arena to show placement positions */
+    .placement-node {
+      position: absolute;
+      width: 86px;
+      height: 100px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s ease, filter 0.22s ease;
+    }
+
+    .placement-node.just-placed {
+      animation: cardDropIn 0.34s cubic-bezier(0.22, 1.35, 0.5, 1);
+    }
+
+    @keyframes cardDropIn {
+      0% { transform: translateY(-28px) scale(1.16); opacity: 0.3; }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    .placement-node.retired-card {
+      filter: saturate(0.4) brightness(0.68);
+    }
+
+    /* Interactive 3D Ghost Cube Placement Preview */
+    .placement-preview-node {
+      position: absolute;
+      width: 86px;
+      height: 100px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0.78;
+      filter: drop-shadow(0 0 10px rgba(52, 211, 153, 0.8));
+      animation: ghostCubePulse 1.5s ease-in-out infinite;
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.18s ease, filter 0.18s ease;
+    }
+
+    .placement-preview-node:hover,
+    .placement-preview-node.active-preview {
+      opacity: 1 !important;
+      transform: scale(1.08) translateY(-3px);
+      filter: drop-shadow(0 0 16px #34d399) drop-shadow(0 0 26px #fde047);
+      z-index: 9500 !important;
+      animation: none;
+    }
+
+    @keyframes ghostCubePulse {
+      0%, 100% { opacity: 0.68; filter: drop-shadow(0 0 8px rgba(52, 211, 153, 0.65)); }
+      50% { opacity: 0.92; filter: drop-shadow(0 0 16px rgba(253, 224, 71, 0.95)); }
+    }
+
+    .slot-direction-tag {
+      position: absolute;
+      top: -15px;
+      left: 50%;
+      transform: translateX(-50%);
+      white-space: nowrap;
+      font-size: 0.67rem;
+      font-weight: 900;
+      padding: 2px 8px;
+      border-radius: 999px;
+      color: #fff;
+      background: linear-gradient(135deg, #059669 0%, #047857 100%);
+      border: 1.5px solid #fde047;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.7);
+      pointer-events: none;
+      z-index: 12;
+      transition: transform 0.18s ease;
+    }
+
+    .slot-direction-tag.tag-top {
+      background: linear-gradient(135deg, #9333ea 0%, #6b21a8 100%);
+      border-color: #fde047;
+    }
+
+    .slot-direction-tag.tag-side {
+      background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+      border-color: #7dd3fc;
+    }
+
+    .slot-direction-tag.tag-face {
+      background: linear-gradient(135deg, #ea580c 0%, #b45309 100%);
+      border-color: #fef08a;
+    }
+
+    .placement-preview-node:hover .slot-direction-tag {
+      transform: translateX(-50%) scale(1.12) translateY(-2px);
+    }
+
+    /* Top Arena Surface Legend & Live Placement Helper Bar */
+    .arena-top-guide {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      z-index: 35;
+      pointer-events: none;
+      width: 92%;
+      max-width: 560px;
+    }
+
+    .surface-legend-bar {
+      pointer-events: auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      background: rgba(20, 10, 38, 0.9);
+      border: 1.5px solid rgba(192, 132, 252, 0.48);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #f3e8ff;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.55);
+      backdrop-filter: blur(6px);
+    }
+
+    .legend-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.08);
+    }
+
+    .placement-hint-pill {
+      pointer-events: auto;
+      background: linear-gradient(135deg, rgba(34, 18, 64, 0.96) 0%, rgba(18, 9, 36, 0.97) 100%);
+      border: 1.5px solid #fb923c;
+      color: #fef08a;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 5px 15px;
+      border-radius: 999px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.6), 0 0 14px rgba(251, 146, 60, 0.28);
+      text-align: center;
+      max-width: 100%;
+    }
+
+    .attack-warning-pill {
+      pointer-events: auto;
+      background: linear-gradient(135deg, #e11d48 0%, #9f1239 100%);
+      border: 2px solid #fde047;
+      color: #fff;
+      font-size: 0.82rem;
+      font-weight: 900;
+      padding: 5px 16px;
+      border-radius: 999px;
+      box-shadow: 0 0 18px rgba(244, 63, 94, 0.7);
+      animation: pulse 0.9s infinite alternate;
+    }
+
+    /* Hand Playable Indicator Badge */
+    .hand-card-badge {
+      position: absolute;
+      top: -6px;
+      right: -3px;
+      font-size: 0.64rem;
+      font-weight: 900;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: #fff;
+      border: 1.5px solid #fef08a;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.65);
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    .hand-card-badge.counter-badge {
+      background: linear-gradient(135deg, #f43f5e 0%, #be123c 100%);
+      animation: pulse 0.8s infinite alternate;
+    }
+
+    .hex-cube-wrapper.unplayable-card {
+      opacity: 0.56;
+      filter: saturate(0.65) drop-shadow(0 4px 6px rgba(0,0,0,0.4));
+    }
+
+    .hex-cube-wrapper.unplayable-card:hover {
+      opacity: 0.86;
+    }
+
+    /* Simplified 2D Inspection Mode */
+    .coord-debug-tag {
+      position: absolute;
+      bottom: 4px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.6rem;
+      font-weight: 800;
+      background: rgba(12, 6, 26, 0.92);
+      color: #fde047;
+      padding: 1px 5px;
+      border-radius: 4px;
+      border: 1px solid rgba(253, 224, 71, 0.5);
+      pointer-events: none;
+      display: none;
+      white-space: nowrap;
+      z-index: 8;
+    }
+
+    .isometric-container.simplified-mode .coord-debug-tag {
+      display: block;
+    }
+
+    .zero-lock-tag {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.65rem;
+      font-weight: 900;
+      background: rgba(15, 23, 42, 0.92);
+      color: #38bdf8;
+      padding: 1px 6px;
+      border-radius: 999px;
+      border: 1.5px solid #38bdf8;
+      pointer-events: none;
+      z-index: 9;
+      white-space: nowrap;
+    }
+
+    .node-highlight {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      border: 3px dashed #fde047;
+      background: radial-gradient(circle, rgba(52, 211, 153, 0.45) 0%, rgba(250, 204, 21, 0.2) 70%, transparent 100%);
+      box-shadow: 0 0 16px rgba(52, 211, 153, 0.85), inset 0 0 10px rgba(253, 224, 71, 0.6);
+      animation: pulse 1.1s infinite alternate;
+    }
+
+    .node-highlight:hover {
+      transform: scale(1.18);
+      border-color: #fff;
+    }
+
+    @keyframes pulse {
+      from { transform: scale(0.88); opacity: 0.72; }
+      to { transform: scale(1.1); opacity: 1; }
+    }
+
+    /* Error alert panel for network or fatal issue */
+    .error-banner {
+      background: linear-gradient(135deg, #e11d48 0%, #9f1239 100%);
+      border: 1px solid #fda4af;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      margin: 8px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+    }
+
+    /* Spooky-cute glowing elements */
+    .ghost-glow {
+      box-shadow:
+        0 18px 42px rgba(0, 0, 0, 0.75),
+        0 0 28px rgba(192, 132, 252, 0.38),
+        inset 0 2px 0 rgba(255, 255, 255, 0.22);
+      border-color: #c084fc !important;
+    }
+    .wisp-glow {
+      box-shadow: 0 0 20px var(--color-wisp);
+      border-color: #22d3ee !important;
+    }
+
+    /* UH OH Button */
+    .uh-oh-btn {
+      background: linear-gradient(180deg, #fde047 0%, #f97316 100%);
+      border: 2px solid #fff7ed;
+      color: #2e1065;
+      font-family: inherit;
+      font-weight: 900;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #9a3412, 0 0 14px rgba(251, 146, 60, 0.7);
+      animation: danger-pulse 1.5s infinite;
+    }
+
+    @keyframes danger-pulse {
+      0% { box-shadow: 0 3px 0 #9a3412, 0 0 0 0 rgba(251, 146, 60, 0.75); }
+      70% { box-shadow: 0 3px 0 #9a3412, 0 0 0 10px rgba(251, 146, 60, 0); }
+      100% { box-shadow: 0 3px 0 #9a3412, 0 0 0 0 rgba(251, 146, 60, 0); }
+    }
+  </style>
+<style data-link-removed-style>a[data-link-removed],a[href*="zPythonSafez"]:not([onclick]){pointer-events:none!important;cursor:default!important;opacity:.6}</style></head>
+<body>
+
+  <!-- Background visual effects: Spooky-Cute Haunted Mansion Scene -->
+  <div class="spooky-ambient-bg"></div>
+  <svg class="haunted-scene-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs>
+      <radialGradient id="moonGlow" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#fef08a" stop-opacity="0.95" />
+        <stop offset="45%" stop-color="#fde047" stop-opacity="0.35" />
+        <stop offset="100%" stop-color="#fb923c" stop-opacity="0" />
+      </radialGradient>
+      <linearGradient id="mansionSil" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#251247" />
+        <stop offset="100%" stop-color="#110724" />
+      </linearGradient>
+      <linearGradient id="hillBack" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#221042" />
+        <stop offset="100%" stop-color="#0e061d" />
+      </linearGradient>
+      <linearGradient id="pumpkinGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#fb923c" />
+        <stop offset="100%" stop-color="#c2410c" />
+      </linearGradient>
+      <!-- Shared Card Cube Gradients -->
+      <linearGradient id="wildGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#c084fc" />
+        <stop offset="35%" stop-color="#fb7185" />
+        <stop offset="70%" stop-color="#fde047" />
+        <stop offset="100%" stop-color="#2dd4bf" />
+      </linearGradient>
+      <linearGradient id="handWildGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#c084fc" />
+        <stop offset="35%" stop-color="#fb7185" />
+        <stop offset="70%" stop-color="#fde047" />
+        <stop offset="100%" stop-color="#2dd4bf" />
+      </linearGradient>
+      <linearGradient id="leftFaceGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#352259" />
+        <stop offset="100%" stop-color="#1e1238" />
+      </linearGradient>
+      <linearGradient id="rightFaceGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#261742" />
+        <stop offset="100%" stop-color="#140b26" />
+      </linearGradient>
+      <linearGradient id="faceBadgeGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#fef9c3" />
+        <stop offset="55%" stop-color="#fde047" />
+        <stop offset="100%" stop-color="#fb923c" />
+      </linearGradient>
+      <linearGradient id="numBadgeGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#1e293b" />
+        <stop offset="100%" stop-color="#0f172a" />
+      </linearGradient>
+    </defs>
+
+    <!-- Corner Cobwebs -->
+    <g stroke="rgba(233, 213, 255, 0.18)" stroke-width="1.6" fill="none">
+      <path d="M0,0 L170,0 M0,0 L145,85 M0,0 L90,145 M0,0 L0,170" />
+      <path d="M55,0 Q48,30 30,48 Q16,52 0,55" />
+      <path d="M105,0 Q92,55 58,88 Q30,98 0,105" />
+      <path d="M155,0 Q132,80 82,130 Q42,146 0,155" />
+      <path d="M1440,0 L1270,0 M1440,0 L1295,85 M1440,0 L1350,145 M1440,0 L1440,170" />
+      <path d="M1385,0 Q1392,30 1410,48 Q1424,52 1440,55" />
+      <path d="M1335,0 Q1348,55 1382,88 Q1410,98 1440,105" />
+    </g>
+
+    <!-- Twinkling Cute Stars -->
+    <g fill="#fef08a" opacity="0.7">
+      <path d="M240,110 L244,120 L254,124 L244,128 L240,138 L236,128 L226,124 L236,120 Z" />
+      <path d="M520,80 L523,88 L531,91 L523,94 L520,102 L517,94 L509,91 L517,88 Z" opacity="0.55" />
+      <path d="M880,95 L884,104 L893,108 L884,112 L880,121 L876,112 L867,108 L876,104 Z" />
+      <circle cx="380" cy="155" r="2.5" />
+      <circle cx="690" cy="125" r="2" />
+      <circle cx="1010" cy="190" r="2.5" />
+    </g>
+
+    <!-- Big Warm Harvest Moon -->
+    <circle cx="1150" cy="155" r="145" fill="url(#moonGlow)" />
+    <circle cx="1150" cy="155" r="64" fill="#fef9c3" />
+    <circle cx="1132" cy="138" r="10" fill="#fde047" opacity="0.45" />
+    <circle cx="1172" cy="168" r="14" fill="#fde047" opacity="0.38" />
+    <circle cx="1144" cy="182" r="7" fill="#fde047" opacity="0.35" />
+
+    <!-- Distant Haunted Mansion Silhouette on Misty Hill -->
+    <path d="M0,740 Q360,640 720,685 T1440,725 L1440,900 L0,900 Z" fill="url(#hillBack)" opacity="0.88" />
+    
+    <!-- Storybook Crooked Haunted Mansion (Subtle Center-Left Silhouette) -->
+    <g opacity="0.62">
+      <!-- Main manor body & crooked witch-spire roofs -->
+      <polygon points="155,695 168,545 142,548 198,455 254,548 232,545 242,695" fill="url(#mansionSil)" />
+      <polygon points="225,695 235,515 212,518 285,405 358,518 335,515 348,695" fill="url(#mansionSil)" />
+      <polygon points="332,695 340,565 322,568 372,488 422,568 404,565 412,695" fill="url(#mansionSil)" />
+      <!-- Warm Glowing Arched Windows -->
+      <g class="window-glow" fill="#fde047">
+        <path d="M188,585 A10,12 0 0,1 208,585 L208,605 L188,605 Z" />
+        <path d="M268,530 A13,16 0 0,1 294,530 L294,558 L268,558 Z" />
+        <path d="M262,598 A10,12 0 0,1 280,598 L280,620 L262,620 Z" />
+        <path d="M290,598 A10,12 0 0,1 308,598 L308,620 L290,620 Z" />
+        <path d="M362,590 A9,11 0 0,1 380,590 L380,610 L362,610 Z" />
+      </g>
+      <!-- Cute Rounded Gravestones on Right Hill -->
+      <path d="M1230,720 L1230,682 A18,18 0 0,1 1266,682 L1266,720 Z" fill="#1b0d36" stroke="#4c2d82" stroke-width="1.5" />
+      <path d="M1290,730 L1290,696 A15,15 0 0,1 1320,696 L1320,730 Z" fill="#1b0d36" stroke="#4c2d82" stroke-width="1.5" />
+    </g>
+
+    <!-- Cute Smiling Bats -->
+    <g class="bat-flutter-1" transform="translate(1035, 130)">
+      <path d="M0,12 Q-16,-6 -30,8 Q-20,14 -16,22 Q-8,16 0,20 Q8,16 16,22 Q20,14 30,8 Q16,-6 0,12 Z" fill="#2e1065" stroke="#a855f7" stroke-width="1.2" />
+      <circle cx="-4" cy="13" r="1.8" fill="#fde047" />
+      <circle cx="4" cy="13" r="1.8" fill="#fde047" />
+    </g>
+    <g class="bat-flutter-2" transform="translate(1245, 215) scale(0.82)">
+      <path d="M0,12 Q-16,-6 -30,8 Q-20,14 -16,22 Q-8,16 0,20 Q8,16 16,22 Q20,14 30,8 Q16,-6 0,12 Z" fill="#2e1065" stroke="#c084fc" stroke-width="1.2" />
+      <circle cx="-4" cy="13" r="1.8" fill="#fde047" />
+      <circle cx="4" cy="13" r="1.8" fill="#fde047" />
+    </g>
+
+    <!-- Cute Floating Ghost #1 (Left side with tiny witch hat & blush!) -->
+    <g class="ghost-float-1" opacity="0.82">
+      <g transform="translate(92, 340)">
+        <path d="M-26,8 C-26,-18 26,-18 26,8 L26,38 Q19,30 13,38 Q6,45 0,37 Q-6,45 -13,38 Q-19,30 -26,38 Z" fill="#f5f3ff" stroke="#c084fc" stroke-width="2" />
+        <!-- Cute Witch Hat -->
+        <ellipse cx="0" cy="-12" rx="24" ry="6" fill="#4c1d95" stroke="#fb923c" stroke-width="1.5" />
+        <polygon points="-14,-13 4,-38 15,-13" fill="#5b21b6" stroke="#fb923c" stroke-width="1.5" />
+        <!-- Cute Kawaii Eyes & Pink Blush -->
+        <circle cx="-8" cy="8" r="3.2" fill="#1e1035" />
+        <circle cx="-9" cy="7" r="1.1" fill="#fff" />
+        <circle cx="8" cy="8" r="3.2" fill="#1e1035" />
+        <circle cx="7" cy="7" r="1.1" fill="#fff" />
+        <ellipse cx="-14" cy="14" rx="4" ry="2.2" fill="#fb7185" opacity="0.65" />
+        <ellipse cx="14" cy="14" rx="4" ry="2.2" fill="#fb7185" opacity="0.65" />
+        <path d="M-4,15 Q0,20 4,15" stroke="#1e1035" stroke-width="2" fill="none" stroke-linecap="round" />
+      </g>
+    </g>
+
+    <!-- Cute Floating Ghost #2 (Right side peeking happily!) -->
+    <g class="ghost-float-2" opacity="0.78">
+      <g transform="translate(1345, 395) scale(0.9)">
+        <path d="M-24,8 C-24,-16 24,-16 24,8 L24,36 Q18,28 12,36 Q6,42 0,35 Q-6,42 -12,36 Q-18,28 -24,36 Z" fill="#ecfeff" stroke="#67e8f9" stroke-width="2" />
+        <circle cx="-7" cy="8" r="3" fill="#1e1035" />
+        <circle cx="7" cy="8" r="3" fill="#1e1035" />
+        <ellipse cx="-13" cy="13" rx="3.8" ry="2" fill="#f472b6" opacity="0.65" />
+        <ellipse cx="13" cy="13" rx="3.8" ry="2" fill="#f472b6" opacity="0.65" />
+        <circle cx="0" cy="15" r="3" fill="#1e1035" />
+      </g>
+    </g>
+
+    <!-- Cute Smiling Jack-o'-Lanterns on Foreground Corners -->
+    <g transform="translate(76, 735)" opacity="0.85">
+      <path d="M-4,-24 Q0,-34 6,-28" stroke="#4ade80" stroke-width="4" fill="none" stroke-linecap="round" />
+      <ellipse cx="-12" cy="0" rx="18" ry="22" fill="url(#pumpkinGrad)" />
+      <ellipse cx="12" cy="0" rx="18" ry="22" fill="url(#pumpkinGrad)" />
+      <ellipse cx="0" cy="1" rx="16" ry="23" fill="#fb923c" />
+      <polygon points="-11,-5 -5,-12 -2,-4" fill="#fef08a" />
+      <polygon points="11,-5 5,-12 2,-4" fill="#fef08a" />
+      <path d="M-12,6 Q0,16 12,6 L8,12 L3,9 L-3,12 L-8,9 Z" fill="#fef08a" />
+    </g>
+    <g transform="translate(1366, 742) scale(0.88)" opacity="0.82">
+      <path d="M-3,-24 Q2,-33 7,-27" stroke="#4ade80" stroke-width="4" fill="none" stroke-linecap="round" />
+      <ellipse cx="-12" cy="0" rx="18" ry="22" fill="url(#pumpkinGrad)" />
+      <ellipse cx="12" cy="0" rx="18" ry="22" fill="url(#pumpkinGrad)" />
+      <ellipse cx="0" cy="1" rx="16" ry="23" fill="#fb923c" />
+      <circle cx="-7" cy="-5" r="4" fill="#fef08a" />
+      <circle cx="7" cy="-5" r="4" fill="#fef08a" />
+      <path d="M-10,6 Q0,15 10,6 Z" fill="#fef08a" />
+    </g>
+  </svg>
+  <div class="mist-container"></div>
+
+  <!-- Audio control panel always on top -->
+  <div class="top-controls">
+    <button class="control-btn" id="music-toggle-btn" onclick="toggleSpookyMusic()" title="เปิด/ปิด ดนตรีประกอบ">🔈</button>
+    <button class="control-btn" id="sound-toggle-btn" onclick="toggleSoundFX()" title="เปิด/ปิด เอฟเฟกต์เสียง">🔊</button>
+  </div>
+
+  <div class="view-container">
+
+    <!-- 1. MAIN MENU -->
+    <div id="screen-main-menu" class="screen active">
+      <h1 class="game-title">SpookStack</h1>
+      <div class="subtitle">หอคอยวิญญาณหลอน 3 มิติ</div>
+      
+      <div class="menu-card ghost-glow">
+        <button class="btn btn-primary" onclick="switchScreen('screen-player-setup')">
+          🎮 เล่นคนเดียว / บอท AI
+        </button>
+        <button class="btn btn-secondary" onclick="openMultiplayerMenu()">
+          🌐 เล่นออนไลน์ข้ามมิติ (P2P)
+        </button>
+        <button class="btn btn-secondary" onclick="startInteractiveTutorial()">
+          📖 วิธีเล่นหอคอยวิญญาณ
+        </button>
+        
+        <div style="margin-top: 16px; text-align: center; font-size: 0.8rem; color: var(--text-muted);">
+          <p>สถิติการเล่น: ชนะ <span id="stats-wins">0</span> | แพ้ <span id="stats-losses">0</span></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. PLAYER SETUP (SOLO / BOT) -->
+    <div id="screen-player-setup" class="screen">
+      <h1 class="game-title">ตั้งค่ากระดานล่าท้าผี</h1>
+      <div class="subtitle">เลือกความเฮี้ยนของบอทและผู้ร่วมวง</div>
+
+      <div class="menu-card">
+        <div class="input-group">
+          <label for="player-name">ชื่อของคุณ (วิญญาณผู้เล่น)</label>
+          <input type="text" id="player-name" class="input-field" value="ผู้กล้าวิญญาณ" maxlength="12">
+        </div>
+
+        <div class="input-group">
+          <label>จำนวนวิญญาณบอท (1-4 ตน)</label>
+          <div class="toggle-group" id="bot-count-selector">
+            <div class="toggle-item" onclick="setBotCount(1)">1</div>
+            <div class="toggle-item active" onclick="setBotCount(2)">2</div>
+            <div class="toggle-item" onclick="setBotCount(3)">3</div>
+            <div class="toggle-item" onclick="setBotCount(4)">4</div>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label>ระดับความยากของบอท</label>
+          <div class="toggle-group" id="bot-diff-selector">
+            <div class="toggle-item active" onclick="setBotDiff('easy')">ง่าย</div>
+            <div class="toggle-item" onclick="setBotDiff('medium')">ปานกลาง</div>
+            <div class="toggle-item" onclick="setBotDiff('hard')">ยากมาก</div>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 12px; margin-top: 8px;">
+          <button class="btn btn-secondary" style="flex: 1;" onclick="switchScreen('screen-main-menu')">ย้อนกลับ</button>
+          <button class="btn btn-primary" style="flex: 2;" onclick="startSoloGame()">อัญเชิญหอคอย!</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. MULTIPLAYER LOBBY (P2P via serverless ntfy) -->
+    <div id="screen-multiplayer" class="screen">
+      <h1 class="game-title">สมาคมวิญญาณข้ามมิติ</h1>
+      <div class="subtitle">เชื่อมต่อกันด้วยรหัสลับมิติมืด</div>
+
+      <div class="menu-card">
+        <div class="input-group">
+          <label for="p2p-name">ชื่อของคุณ</label>
+          <input type="text" id="p2p-name" class="input-field" value="นักล่าผีจำเป็น" maxlength="12">
+        </div>
+
+        <hr style="border: 0; border-top: 1px solid var(--border-color);">
+
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+          <button class="btn btn-primary" onclick="createOnlineRoom()">
+            🔮 สร้างวิหารห้องใหม่
+          </button>
+          
+          <div class="input-group" style="margin-top: 4px;">
+            <label for="join-room-code">ระบุรหัส 5 อักษรเพื่อย่างกรายเข้าห้อง</label>
+            <div style="display: flex; gap: 8px;">
+              <input type="text" id="join-room-code" class="input-field" placeholder="เช่น XPQRT" style="text-transform: uppercase; flex: 1; letter-spacing: 2px;">
+              <button class="btn btn-secondary" onclick="joinOnlineRoom()" style="padding: 12px;">เข้าร่วม</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="p2p-error-panel" class="error-banner" style="display: none;">
+          <span id="p2p-error-text">ล้มเหลวในการสร้างการเชื่อมต่อ</span>
+          <button onclick="document.getElementById('p2p-error-panel').style.display='none'" style="background: none; border: none; color: #fff; cursor: pointer;">✕</button>
+        </div>
+
+        <button class="btn btn-secondary" style="margin-top: 8px;" onclick="switchScreen('screen-main-menu')">กลับหน้าหลัก</button>
+      </div>
+    </div>
+
+    <!-- 4. LOBBY WAITING SCREEN -->
+    <div id="screen-lobby-wait" class="screen">
+      <h1 class="game-title">ห้องโถงวิญญาณหลอน</h1>
+      <div class="subtitle">รอเพื่อนร่วมวงสัมผัสความสยอง</div>
+
+      <div class="menu-card">
+        <div class="lobby-header">
+          <p style="font-size: 0.9rem; color: var(--text-muted);">ส่งรหัสห้องนี้ให้เพื่อนฝูง:</p>
+          <div class="lobby-code-display" id="lobby-code-val" onclick="copyRoomCode()">-----</div>
+          <span style="font-size: 0.8rem; color: var(--accent-green); cursor: pointer;" onclick="copyRoomCode()">📋 แตะเพื่อคัดลอกรหัส</span>
+        </div>
+
+        <p style="font-size: 0.9rem; font-weight: bold;">ผู้เข้าสิงหอคอยขณะนี้:</p>
+        <div class="players-list" id="lobby-players-list">
+          <div class="player-row host">กำลังวิเคราะห์ช่องว่างมิติ...</div>
+        </div>
+
+        <div style="display: flex; gap: 12px;">
+          <button class="btn btn-danger" style="flex: 1;" onclick="leaveLobby()">ออกจากวง</button>
+          <button class="btn btn-primary" style="flex: 1.5;" id="start-online-btn" onclick="startOnlineGame()" disabled>เริ่มพิธีการ!</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. GAME BOARD ARENA -->
+    <div id="screen-game" class="screen" style="padding: 0;">
+      <div class="game-layout">
+        
+        <!-- Game Header -->
+        <div class="game-header">
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <div style="font-weight: bold; font-size: 1.1rem; color: var(--color-phantom);">
+              🏰 <span id="game-status-label">ตาสีม่วง</span>
+            </div>
+            <div class="board-badge" id="online-room-indicator" style="display: none; border-color: var(--accent-green);">
+              🔑 รหัสห้อง: <strong id="game-room-code-badge" style="color: var(--accent-green); margin-left:4px;">-----</strong>
+            </div>
+          </div>
+          
+          <div style="display: flex; gap: 8px; align-items: center;">
+            <button class="uh-oh-btn" id="uh-oh-trigger-btn" onclick="declareUhOh()" style="display: none;">🚨 "อุ๊ยคุณพระ!"</button>
+            <button class="btn btn-secondary" style="padding: 6px 12px; font-size: 0.85rem;" onclick="exitGameConfirm()">ถอนตัว</button>
+          </div>
+        </div>
+
+        <!-- Opponents sidebar HUD -->
+        <div class="opponents-hud" id="opponents-panel">
+          <!-- Populated programmatically -->
+        </div>
+
+        <!-- Main 3D Card Tower Area -->
+        <div class="table-arena" id="table-view">
+          
+          <!-- 3-Surface Guide & Live Placement Preview Helper -->
+          <div class="arena-top-guide">
+            <div class="surface-legend-bar">
+              <span class="legend-chip" style="color:#d8b4fe;">⬆️ บน: จับคู่ธาตุ</span>
+              <span class="legend-chip" style="color:#7dd3fc;">⬅️ ซ้าย: จับคู่เลข (0-10)</span>
+              <span class="legend-chip" style="color:#fde047;">➡️ ขวา: จับคู่หน้า (J Q K A)</span>
+            </div>
+            <div class="attack-warning-pill" id="attack-warning-pill" style="display: none;">
+              ⚔️ กำลังถูกโจมตี! ลงไพ่ประเภทเดียวกันเพื่อสวนกลับ หรือแตะกองจั่วเพื่อรับโทษ
+            </div>
+            <div class="placement-hint-pill" id="live-placement-hint">
+              👆 แตะเลือกไพ่ในมือด้านล่าง เพื่อดูภาพจำลองจุดวาง 3 มิติบนหอคอย
+            </div>
+          </div>
+
+          <!-- Instructions/Notification overlay -->
+          <div class="magic-alert" id="magic-notification">หมุนทิศทางวิญญาณใหม่!</div>
+
+          <!-- Isometric 3D Space -->
+          <div class="isometric-container" id="isometric-space">
+            <div class="summoning-circle"></div>
+            <!-- Center structure gets dynamically spawned here in 3D -->
+          </div>
+
+          <!-- Controls for adjusting camera viewpoint of the 3D space -->
+          <div class="board-controls">
+            <button class="control-btn" onclick="openRulesModal()" title="คู่มือกติกา STACCS">❓</button>
+            <button class="control-btn" id="simplified-view-btn" onclick="toggleSimplifiedView()" title="สลับมุมมองแปลนตรวจสอบ">👁️</button>
+            <button class="control-btn" onclick="rotateCamera(45)" title="หมุนกล้องไปทางขวา">🔄</button>
+            <button class="control-btn" onclick="rotateCamera(-45)" title="หมุนกล้องไปทางซ้าย">🔄</button>
+            <button class="control-btn" onclick="changeZoom(0.15)" title="ขยายหอคอย">➕</button>
+            <button class="control-btn" onclick="changeZoom(-0.15)" title="ย่อหอคอย">➖</button>
+            <button class="control-btn" onclick="resetCamera()" title="รีเซ็ตกล้อง">🏠</button>
+            <div class="board-badge">
+              <span>🃏 กองจั่ว: </span><span id="deck-left-indicator" style="font-weight:bold;">40</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- TUTORIAL STEP GUIDE OVERLAY (If interactive tutorial mode is on) -->
+        <div class="tutorial-overlay" id="tutorial-hud" style="display: none;">
+          <div style="font-weight: bold; font-size: 1rem; color: var(--color-phantom);" id="tutorial-title">บทเรียนวิญญาณ: สัมผัสแรก</div>
+          <div style="font-size: 0.9rem; line-height: 1.4; color: var(--text-main);" id="tutorial-text">
+            ยินดีต้อนรับสู่หอคอยวิญญาณ! ไพ่ที่นี่ถูกสะกดให้มีรูปทรงเป็นก้อนลูกบาศก์ 3 มิติ เพื่อประกบด้านที่เข้าคู่กัน...
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px; flex-wrap: wrap; gap: 8px;">
+            <div class="tutorial-step-dots" id="tutorial-dots">
+              <span class="tutorial-dot active"></span>
+              <span class="tutorial-dot"></span>
+              <span class="tutorial-dot"></span>
+            </div>
+            <div style="display: flex; gap: 8px;">
+              <button class="btn btn-secondary" style="padding: 6px 12px; font-size: 0.8rem;" id="tutorial-undo-btn" onclick="undoTutorialMove()" disabled>↩️ ย้อนตาเดิน</button>
+              <button class="btn btn-secondary" style="padding: 6px 12px; font-size: 0.8rem;" id="tutorial-prev-btn" onclick="tutorialStep(-1)">ย้อน</button>
+              <button class="btn btn-primary" style="padding: 6px 16px; font-size: 0.8rem;" id="tutorial-next-btn" onclick="tutorialStep(1)">ถัดไป</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Hand and action interface -->
+        <div class="player-panel">
+          <div class="player-panel-info">
+            <span style="font-weight: bold; color: #fff;">
+              🎴 สำรับไพ่ของคุณ (<span id="hand-count-lbl">0</span> ใบ)
+            </span>
+            <span id="turn-direction-indicator" style="color: var(--text-muted); font-size: 0.8rem;">
+              ทิศทางการเดิน: ตามเข็มนาฬิกา ➡️
+            </span>
+          </div>
+
+          <div style="display: flex; align-items: center; gap: 12px; width: 100%;">
+            <!-- Left: Card stack draw action -->
+            <div class="deck-pile" onclick="playerDrawAction()" id="draw-deck-pile">
+              <span style="font-size: 1.5rem;">💀</span>
+              <span class="deck-count" id="deck-pile-count">36</span>
+            </div>
+
+            <!-- Hand Scrollable View -->
+            <div class="hand-scroll" id="player-hand-scroll">
+              <!-- Cards get built as elegant isometric hex cubes -->
+            </div>
+          </div>
+
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 4px; gap: 8px;">
+            <p style="font-size: 0.75rem; color: var(--text-muted);" id="bottom-tip-text">
+              💡 คำแนะนำ: เลือกไพ่ที่มีป้าย ✨ แล้วกดที่บล็อกโปร่งแสงบนหอคอยเพื่อวาง (ลากพื้นหลังเพื่อเลื่อนดูหอคอยได้)
+            </p>
+            <div style="display: flex; gap: 8px;">
+              <button class="btn btn-primary" style="padding: 5px 14px; font-size: 0.78rem; display: none;" id="end-combo-btn" onclick="finishNumberComboTurn()">⏭️ จบเทิร์น</button>
+              <button class="btn btn-secondary" style="padding: 4px 12px; font-size: 0.75rem; display: none;" id="wild-suit-btn" onclick="chooseWildSuitPrompt()">เลือกธาตุวิญญาณใหม่ (WILD)</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- 6. MODAL FOR SELECTING SUIT (WILD EVENT) -->
+    <div class="modal-overlay" id="modal-wild">
+      <div class="modal-content">
+        <h3 style="text-align: center; color: var(--color-phantom); font-size: 1.2rem;">🔮 เลือกสัญลักษณ์ธาตุวิญญาณใหม่</h3>
+        <p style="text-align: center; font-size: 0.9rem; color: var(--text-muted);">
+          คุณได้ปลดปล่อยการ์ด WILD! หมุนทิศทางหอคอยและเลือกธาตุสำหรับวางซ้อนด้านบน (TOP) ถัดไป
+        </p>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 12px 0;">
+          <button class="btn" style="border-color: var(--color-phantom); color: var(--color-phantom);" onclick="setWildSuitSelected('Phantom')">
+            💜 แฟนทอม (Phantom)
+          </button>
+          <button class="btn" style="border-color: var(--color-vampire); color: var(--color-vampire);" onclick="setWildSuitSelected('Vampire')">
+            ❤️ แวมไพร์ (Vampire)
+          </button>
+          <button class="btn" style="border-color: var(--color-mummy); color: var(--color-mummy);" onclick="setWildSuitSelected('Mummy')">
+            💛 มัมมี่ (Mummy)
+          </button>
+          <button class="btn" style="border-color: var(--color-wisp); color: var(--color-wisp);" onclick="setWildSuitSelected('Wisp')">
+            💙 วิลโอวิสป์ (Wisp)
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6B. MODAL FOR QUEEN GIFT SELECTION -->
+    <div class="modal-overlay" id="modal-queen">
+      <div class="modal-content" style="max-width: 460px;">
+        <h3 style="text-align: center; color: #fde047; font-size: 1.2rem;">👑 พิธีส่งส่วยราชินี (QUEEN)</h3>
+        <p style="text-align: center; font-size: 0.88rem; color: var(--text-muted);">
+          เลือกไพ่ 1 ใบจากในมือของคุณเพื่อมอบให้ผู้เล่นคนถัดไป!
+        </p>
+        <div id="queen-gift-cards" style="display: flex; gap: 10px; overflow-x: auto; padding: 12px 6px; justify-content: center;"></div>
+      </div>
+    </div>
+
+    <!-- 6C. MODAL FOR OFFICIAL STACCS RULES CHEAT SHEET -->
+    <div class="modal-overlay" id="modal-rules">
+      <div class="modal-content" style="max-width: 500px; max-height: 86vh; overflow-y: auto;">
+        <h3 style="text-align: center; color: #fde047; font-size: 1.25rem;">📜 คู่มือกติกาฉบับสมบูรณ์</h3>
+        <div style="display: flex; flex-direction: column; gap: 10px; font-size: 0.85rem; line-height: 1.45;">
+          <div style="background: rgba(15,8,30,0.75); padding: 10px 12px; border-radius: 12px; border-left: 4px solid #c084fc;">
+            <strong style="color:#fde047;">🎲 กฎเหล็ก 3 ด้านของลูกบาศก์ 3 มิติ:</strong><br>
+            • <strong>⬆️ ด้านบน (TOP - สีและธาตุ):</strong> วางซ้อนขึ้นด้านบนเมื่อ <em>ธาตุวิญญาณตรงกัน</em> (💜 ❤️ 💛 💙)<br>
+            • <strong>⬅️ ด้านซ้าย (SIDE - ตัวเลข 0–10):</strong> วางต่อขยายออกด้านซ้ายเมื่อ <em>ตัวเลขตรงกันเป๊ะ</em> (เช่น 7 ต่อ 7)<br>
+            • <strong>➡️ ด้านขวา (FACE - หน้าไพ่ J Q K A):</strong> วางต่อขยายออกด้านขวาเมื่อ <em>ตัวอักษรหน้าไพ่ตรงกันเป๊ะ</em> (เช่น J ต่อ J เท่านั้น)<br>
+            • <strong>✨ การวางเชื่อมหลายด้าน:</strong> หากจุดที่วางสัมผัสหลายด้านพร้อมกัน <em>ทุกด้านที่สัมผัสต้องตรงกติกาทั้งหมด</em> และด้านที่ถูกทับแล้วจะวางซ้ำไม่ได้
+          </div>
+          <div style="background: rgba(15,8,30,0.75); padding: 10px 12px; border-radius: 12px; border-left: 4px solid #fb923c;">
+            <strong style="color:#fde047;">🔮 พลังของการ์ดพิเศษ & การสวนกลับ:</strong><br>
+            • <strong>0 (ZERO):</strong> บล็อกด้านบนของไพ่ใบนี้ 1 รอบ (และสลับทิศทางการเล่นเมื่อมีผู้เล่น 3 คนขึ้นไป)<br>
+            • <strong>J (JACK):</strong> โจมตีให้คนถัดไปจั่ว +1 ใบ (คนถัดไปลง <strong>J</strong> สวนกลับเพื่อทบยอดเป็น +2, +3 ได้!)<br>
+            • <strong>Q (QUEEN):</strong> เลือกไพ่ 1 ใบจากมือคุณส่งมอบให้คนถัดไปทันที<br>
+            • <strong>K (KING):</strong> โจมตีให้คนถัดไปจั่ว +2 ใบ (คนถัดไปลง <strong>K</strong> สวนกลับเพื่อทบยอดเป็น +4, +6 ได้!)<br>
+            • <strong>A (ACE):</strong> ได้สิทธิ์เล่นต่อทันทีอีก 1 เทิร์น!<br>
+            • <strong>🔮 WILD:</strong> วางบนด้านบน (TOP) ที่ว่างได้ทุกธาตุ (ห้ามลงเป็นใบสุดท้ายในมือ) หมุนทิศทางหอคอย เลือกธาตุใหม่ และปิดกั้นไพ่เก่าก่อนหน้าทั้งหมด<br>
+            • <strong>🚨 "อุ๊ยคุณพระ!" (UH OH!):</strong> เมื่อเหลือไพ่ใบเดียวต้องกดประกาศ หากลืมจะถูกทำโทษจั่ว 3 ใบ!
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="closeRulesModal()">เข้าใจกติกาแล้ว!</button>
+      </div>
+    </div>
+
+    <!-- 6D. MODAL FOR EXIT CONFIRMATION (Replaces blocked browser confirm()) -->
+    <div class="modal-overlay" id="modal-exit">
+      <div class="modal-content" style="max-width: 380px; text-align: center;">
+        <h3 style="color: #fb7185; font-size: 1.2rem;">🚪 ถอนตัวจากหอคอยวิญญาณ?</h3>
+        <p style="font-size: 0.9rem; color: var(--text-muted);">
+          คุณต้องการออกจากกระดานปัจจุบันและกลับสู่หน้าเมนูหลักหรือไม่?
+        </p>
+        <div style="display: flex; gap: 12px; margin-top: 6px;">
+          <button class="btn btn-secondary" style="flex: 1;" onclick="closeExitModal()">เล่นต่อ</button>
+          <button class="btn btn-danger" style="flex: 1;" onclick="confirmExitGame()">ถอนตัว</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- FATAL ERROR VISIBLE THAI PANEL -->
+    <div id="fatal-error-panel" style="display:none; position:fixed; bottom:16px; left:50%; transform:translateX(-50%); z-index:9999; max-width:92%; width:460px;" class="error-banner">
+      <span id="fatal-error-msg">เกิดข้อผิดพลาดที่ไม่คาดคิด</span>
+      <button onclick="document.getElementById('fatal-error-panel').style.display='none'" style="background:none;border:none;color:#fff;cursor:pointer;font-weight:bold;padding:0 6px;">✕</button>
+    </div>
+
+    <!-- 7. MATCH OVER / VICTORY SUMMARY -->
+    <div id="screen-game-over" class="screen">
+      <h1 class="game-title" id="victory-title">มหาสงครามวิญญาณสิ้นสุด!</h1>
+      <div class="subtitle" id="victory-subtitle">ผู้ชนะได้ยึดครองหอคอยศักดิ์สิทธิ์อย่างสง่างาม</div>
+
+      <div class="menu-card ghost-glow" style="max-width: 480px; text-align: center;">
+        <div style="font-size: 4rem; margin-bottom: 8px;">🏆</div>
+        <h2 id="winner-name-lbl" style="color: var(--color-mummy); font-size: 1.8rem; margin-bottom: 8px;">ผู้เล่นวิญญาณ</h2>
+        <p style="font-size: 0.95rem; color: var(--text-muted); margin-bottom: 20px;">คือดวงจิตดวงแรกที่ระบายการ์ดหมดมือและสยบพลังหอคอยวิญญาณ!</p>
+
+        <div style="background: rgba(10, 11, 14, 0.6); border-radius: 12px; padding: 16px; margin-bottom: 16px; text-align: left;">
+          <p style="font-weight: bold; border-bottom: 1px solid var(--border-color); padding-bottom: 6px; margin-bottom: 8px; font-size: 0.9rem;">
+            📊 ตารางสรุปอันดับวิญญาณ:
+          </p>
+          <div id="victory-scoreboard" style="display: flex; flex-direction: column; gap: 8px;">
+            <!-- Score items -->
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 12px;">
+          <button class="btn btn-secondary" style="flex: 1;" onclick="switchScreen('screen-main-menu')">กลับหน้าแรก</button>
+          <button class="btn btn-primary" style="flex: 1.5;" onclick="rematchGame()">เริ่มท้าสู้รอบใหม่</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    /**************************************************************************
+     * GLOBAL ERROR HANDLER (Visible Thai error banner instead of blank screen)
+     **************************************************************************/
+    window.addEventListener('error', function(ev) {
+      const panel = document.getElementById('fatal-error-panel');
+      const msg = document.getElementById('fatal-error-msg');
+      if (panel && msg) {
+        msg.textContent = 'แจ้งเตือนระบบ: ' + (ev.message || 'เกิดข้อผิดพลาดที่ไม่คาดคิด');
+        panel.style.display = 'flex';
+      }
+    });
+
+    /**************************************************************************
+     * AUDIO ENGINE - SOUNDS SYNTHESISER & BG MUSIC (No external files)
+     **************************************************************************/
+    let audioCtx = null;
+    let musicEnabled = false;
+    let soundEnabled = true;
+    let musicLoopTimer = null;
+
+    function initAudio() {
+      try {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+      } catch (e) {}
+    }
+
+    function toggleSpookyMusic() {
+      initAudio();
+      musicEnabled = !musicEnabled;
+      const btn = document.getElementById('music-toggle-btn');
+      if (musicEnabled) {
+        btn.textContent = '🎵';
+        playBackgroundAmbient();
+      } else {
+        btn.textContent = '🔈';
+        if (musicLoopTimer) {
+          clearTimeout(musicLoopTimer);
+          musicLoopTimer = null;
+        }
+      }
+      savePreferences();
+    }
+
+    function toggleSoundFX() {
+      soundEnabled = !soundEnabled;
+      const btn = document.getElementById('sound-toggle-btn');
+      btn.textContent = soundEnabled ? '🔊' : '🔇';
+      savePreferences();
+    }
+
+    function playBackgroundAmbient() {
+      if (!musicEnabled || !audioCtx) return;
+      if (musicLoopTimer) clearTimeout(musicLoopTimer);
+
+      const notes = [220, 261.63, 329.63, 311.13, 293.66, 246.94, 196.00, 246.94];
+      let noteIndex = 0;
+
+      function triggerNextNote() {
+        if (!musicEnabled || !audioCtx) return;
+        try {
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const oscGain = audioCtx.createGain();
+
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(notes[noteIndex], now);
+          osc.frequency.exponentialRampToValueAtTime(notes[noteIndex] * 0.992, now + 2.2);
+
+          oscGain.gain.setValueAtTime(0.001, now);
+          oscGain.gain.linearRampToValueAtTime(0.045, now + 0.35);
+          oscGain.gain.exponentialRampToValueAtTime(0.001, now + 2.4);
+
+          osc.connect(oscGain);
+          oscGain.connect(audioCtx.destination);
+
+          osc.start(now);
+          osc.stop(now + 2.5);
+        } catch (e) {}
+
+        noteIndex = (noteIndex + 1) % notes.length;
+        musicLoopTimer = setTimeout(triggerNextNote, 2400);
+      }
+
+      triggerNextNote();
+    }
+
+    function playSound(type) {
+      if (!soundEnabled) return;
+      initAudio();
+      if (!audioCtx) return;
+
+      try {
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gainNode = audioCtx.createGain();
+        osc.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+
+        if (type === 'click') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(420, now);
+          osc.frequency.exponentialRampToValueAtTime(920, now + 0.08);
+          gainNode.gain.setValueAtTime(0.12, now);
+          gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.09);
+          osc.start(now);
+          osc.stop(now + 0.1);
+        } else if (type === 'place') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(240, now + 0.18);
+          gainNode.gain.setValueAtTime(0.2, now);
+          gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
+          osc.start(now);
+          osc.stop(now + 0.22);
+        } else if (type === 'magic') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(440, now);
+          osc.frequency.linearRampToValueAtTime(659.25, now + 0.09);
+          osc.frequency.linearRampToValueAtTime(987.77, now + 0.2);
+          gainNode.gain.setValueAtTime(0.2, now);
+          gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.34);
+          osc.start(now);
+          osc.stop(now + 0.36);
+        } else if (type === 'error') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(170, now);
+          osc.frequency.linearRampToValueAtTime(95, now + 0.18);
+          gainNode.gain.setValueAtTime(0.16, now);
+          gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
+          osc.start(now);
+          osc.stop(now + 0.22);
+        } else if (type === 'win') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.1);
+          osc.frequency.setValueAtTime(783.99, now + 0.2);
+          osc.frequency.setValueAtTime(1046.5, now + 0.3);
+          gainNode.gain.setValueAtTime(0.22, now);
+          gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.6);
+          osc.start(now);
+          osc.stop(now + 0.64);
+        }
+      } catch (e) {}
+    }
+
+    /**************************************************************************
+     * OFFICIAL STACCS DECK & CARD DATA MODEL (60 CARDS TOTAL)
+     * - 4 Suits x (0, 2..10) = 40 Number Cards (TOP: Suit, LEFT: Number 0-10)
+     * - 4 Suits x (J, Q, K, A) = 16 Face Cards (TOP: Suit, RIGHT: Face J/Q/K/A)
+     * - 4 WILD Cards = 4 Cards (Playable on TOP surfaces except as final card)
+     **************************************************************************/
+    const SUITS = ['Phantom', 'Vampire', 'Mummy', 'Wisp'];
+    const SUIT_THAI = {
+      'Phantom': 'แฟนทอม 💜',
+      'Vampire': 'แวมไพร์ ❤️',
+      'Mummy': 'มัมมี่ 💛',
+      'Wisp': 'วิลโอวิสป์ 💙'
+    };
+
+    class Card {
+      constructor(id, suit, number = null, face = null, special = null) {
+        this.id = id;
+        this.suit = suit;
+        this.number = number;   // 0, 2..10 for number cards; null for face/wild cards
+        this.face = face;       // 'J', 'Q', 'K', 'A' for face cards; null otherwise
+        this.special = special; // 'zero', 'jack', 'queen', 'king', 'ace', 'wild', or null
+        this.wildSuit = null;   // Assigned dynamically when a WILD is placed
+        this.retired = false;   // Set true on prior cards when a WILD resets stack branch
+      }
+
+      getEffectiveSuit() {
+        return this.wildSuit || this.suit;
+      }
+
+      getLabelThai() {
+        if (this.special === 'wild') {
+          return this.wildSuit ? `การ์ด WILD (${SUIT_THAI[this.wildSuit]})` : 'การ์ดไร้ธาตุ (WILD 🔮)';
+        }
+        const part = this.face ? `หน้า ${this.face}` : `เลข ${this.number}`;
+        const spec = this.special ? ` • ${getSpecialThaiLabel(this.special)}` : '';
+        return `${SUIT_THAI[this.suit]} (${part}${spec})`;
+      }
+    }
+
+    function hydrateCard(raw) {
+      if (!raw) return null;
+      if (raw instanceof Card) return raw;
+      const c = new Card(raw.id, raw.suit, raw.number, raw.face, raw.special);
+      c.wildSuit = raw.wildSuit || null;
+      c.retired = Boolean(raw.retired);
+      return c;
+    }
+
+    function getSpecialThaiLabel(spec) {
+      switch (spec) {
+        case 'zero': return 'บล็อกด้านบน 1 รอบ';
+        case 'jack': return 'โจมตีจั่ว +1';
+        case 'queen': return 'ส่งมอบไพ่ 1 ใบ';
+        case 'king': return 'โจมตีจั่ว +2';
+        case 'ace': return 'เล่นต่ออีกเทิร์น';
+        case 'wild': return 'เปลี่ยนธาตุ & หมุนหอคอย';
+        default: return '';
+      }
+    }
+
+    function getSuitColorHex(suit) {
+      switch (suit) {
+        case 'Phantom': return 'var(--color-phantom)';
+        case 'Vampire': return 'var(--color-vampire)';
+        case 'Mummy': return 'var(--color-mummy)';
+        case 'Wisp': return 'var(--color-wisp)';
+        default: return '#4c1d95';
+      }
+    }
+
+    function getSuitEmoji(suit) {
+      switch (suit) {
+        case 'Phantom': return '💜';
+        case 'Vampire': return '❤️';
+        case 'Mummy': return '💛';
+        case 'Wisp': return '💙';
+        default: return '🔮';
+      }
+    }
+
+    function createOfficialSpookStackDeck() {
+      const deck = [];
+      let cardId = 1;
+
+      SUITS.forEach(suit => {
+        // Regular numbered cards 2 to 10
+        for (let num = 2; num <= 10; num++) {
+          deck.push(new Card(cardId++, suit, num, null, null));
+        }
+        // Special ZERO card (number 0 on LEFT surface, suit on TOP)
+        deck.push(new Card(cardId++, suit, 0, null, 'zero'));
+        // Official Face cards J, Q, K, A (FACE on RIGHT surface, suit on TOP, NO number on left)
+        deck.push(new Card(cardId++, suit, null, 'J', 'jack'));
+        deck.push(new Card(cardId++, suit, null, 'Q', 'queen'));
+        deck.push(new Card(cardId++, suit, null, 'K', 'king'));
+        deck.push(new Card(cardId++, suit, null, 'A', 'ace'));
+      });
+
+      // 4 Official WILD cards
+      for (let i = 0; i < 4; i++) {
+        deck.push(new Card(cardId++, 'Phantom', null, null, 'wild'));
+      }
+
+      return shuffle(deck);
+    }
+
+    function shuffle(array) {
+      const arr = [...array];
+      let currentIndex = arr.length;
+      while (currentIndex !== 0) {
+        const randomIndex = Math.floor(Math.random() * currentIndex);
+        currentIndex--;
+        [arr[currentIndex], arr[randomIndex]] = [arr[randomIndex], arr[currentIndex]];
+      }
+      return arr;
+    }
+
+    /**************************************************************************
+     * 3D STACCS COORDINATE & MULTI-SURFACE VALIDATION ENGINE
+     * Exact Isometric Axes:
+     *   +Z (x, y, z+1) => TOP surface match (SUIT)
+     *   +Y (x, y+1, z) => LEFT/SIDE surface match (NUMBER 0, 2..10)
+     *   +X (x+1, y, z) => RIGHT/FACE surface match (FACE J, Q, K, A)
+     **************************************************************************/
+    let towerStructure = {};     // "x,y,z" -> Card
+    let zeroBlockedTops = {};    // "x,y,z" -> turnCounter expiration
+    let turnStepCounter = 0;     // Monotonic turn counter for accurate ZERO expiry
+    let lastPlacedCoordKey = null;
+
+    // Attack & Combo state
+    let pendingAttackCount = 0;
+    let pendingAttackType = null; // 'jack' or 'king'
+    let activeComboNumber = null; // When non-null, current player may chain same number or end turn
+    let pendingWildCoord = null;  // Stores {x,y,z} while choosing WILD suit
+    let tutorialHistory = [];     // Undo stack for tutorial/practice mode only
+    let simplifiedView = false;
+
+    function initTower() {
+      towerStructure = {};
+      zeroBlockedTops = {};
+      turnStepCounter = 0;
+      pendingAttackCount = 0;
+      pendingAttackType = null;
+      activeComboNumber = null;
+      pendingWildCoord = null;
+      lastPlacedCoordKey = '0,0,0';
+
+      const deck = createOfficialSpookStackDeck();
+      let startingCard = null;
+      for (let i = 0; i < deck.length; i++) {
+        if (deck[i].number !== null && deck[i].number >= 2 && deck[i].number <= 10 && !deck[i].special) {
+          startingCard = deck.splice(i, 1)[0];
+          break;
+        }
+      }
+      if (!startingCard) {
+        startingCard = new Card(999, 'Phantom', 5, null, null);
+      }
+
+      towerStructure['0,0,0'] = startingCard;
+      return deck;
+    }
+
+    function isTopZeroBlocked(x, y, z) {
+      const exp = zeroBlockedTops[`${x},${y},${z}`];
+      return exp !== undefined && exp > turnStepCounter;
+    }
+
+    // Prevent 2D isometric visual overlap along (x+k, y+k, z+k) ray
+    function hasDiagonalOcclusionConflict(tx, ty, tz) {
+      const keys = Object.keys(towerStructure);
+      for (let i = 0; i < keys.length; i++) {
+        const [kx, ky, kz] = keys[i].split(',').map(Number);
+        const dx = kx - tx;
+        const dy = ky - ty;
+        const dz = kz - tz;
+        if (dx !== 0 && dx === dy && dy === dz) {
+          // Another cube lies on the exact same 2D isometric sightline!
+          return true;
+        }
+      }
+      return false;
+    }
+
+    // Core Official STACCS Legal Move Validator
+    function checkLegalMove(card, tx, ty, tz, handSize = 2) {
+      const targetKey = `${tx},${ty},${tz}`;
+      if (towerStructure[targetKey]) {
+        return { legal: false, reason: 'ตำแหน่งนี้มีบล็อกวิญญาณวางอยู่แล้ว' };
+      }
+
+      // If player is under an active J or K attack, they can ONLY counter with the same attack card
+      if (pendingAttackCount > 0 && pendingAttackType) {
+        if (card.special !== pendingAttackType) {
+          const reqFace = pendingAttackType === 'jack' ? 'J' : 'K';
+          return { legal: false, reason: `กำลังถูกโจมตี! ต้องใช้ไพ่ ${reqFace} สวนกลับ หรือแตะกองจั่ว` };
+        }
+      }
+
+      // If player is in a multi-number combo continuation, only cards with activeComboNumber can be chained
+      if (activeComboNumber !== null) {
+        if (card.number !== activeComboNumber || card.special) {
+          return { legal: false, reason: `โหมดลงเลขซ้ำ: ลงได้เฉพาะเลข ${activeComboNumber} หรือกด "จบเทิร์น"` };
+        }
+      }
+
+      // Official WILD rule: cannot be played as the player's final card
+      if (card.special === 'wild' && handSize <= 1) {
+        return { legal: false, reason: 'กติกาหลัก: ห้ามลงไพ่ WILD เป็นใบสุดท้ายในมือ!' };
+      }
+
+      if (hasDiagonalOcclusionConflict(tx, ty, tz)) {
+        return { legal: false, reason: 'ตำแหน่งนี้ซ้อนทับมุมมอง 3 มิติของบล็อกอื่น' };
+      }
+
+      // Check all 3 primary anchor surfaces that (tx, ty, tz) can extend from:
+      // 1) Directly below (tx, ty, tz - 1) -> TOP surface match (Suit)
+      // 2) Back-Right (tx, ty - 1, tz) -> its LEFT/SIDE surface faces (tx, ty, tz) (Number)
+      // 3) Back-Left (tx - 1, ty, tz) -> its RIGHT/FACE surface faces (tx, ty, tz) (Face)
+      const belowCard = towerStructure[`${tx},${ty},${tz - 1}`] || null;
+      const sideAnchor = towerStructure[`${tx},${ty - 1},${tz}`] || null;
+      const faceAnchor = towerStructure[`${tx - 1},${ty},${tz}`] || null;
+
+      // Also check forward neighbors on the same plane in case slot bridges between existing cards
+      const sideForward = towerStructure[`${tx},${ty + 1},${tz}`] || null;
+      const faceForward = towerStructure[`${tx + 1},${ty},${tz}`] || null;
+
+      // Must extend at least one active (non-retired) exposed surface
+      const hasActiveAnchor =
+        (belowCard && !belowCard.retired) ||
+        (sideAnchor && !sideAnchor.retired) ||
+        (faceAnchor && !faceAnchor.retired);
+
+      if (!hasActiveAnchor) {
+        return { legal: false, reason: 'ต้องวางต่อจากด้านที่เปิดว่างของหอคอยปัจจุบันเท่านั้น' };
+      }
+
+      // WILD card rule: can ONLY be placed on a playable TOP surface (belowCard) and not touching side/face conflicts
+      if (card.special === 'wild') {
+        if (!belowCard || belowCard.retired) {
+          return { legal: false, reason: 'ไพ่ WILD ต้องวางซ้อนด้านบน (TOP) ของบล็อกเท่านั้น' };
+        }
+        if (isTopZeroBlocked(tx, ty, tz - 1)) {
+          return { legal: false, reason: 'ด้านบนนี้ถูกสะกดด้วยไพ่ 0 (ZERO) ห้ามวางทับชั่วคราว!' };
+        }
+        if (sideAnchor || sideForward || faceAnchor || faceForward) {
+          return { legal: false, reason: 'ไพ่ WILD ไม่มีตัวเลขหรือหน้าไพ่ จึงวางชนด้านข้างไม่ได้' };
+        }
+        return {
+          legal: true,
+          matchTypes: ['TOP'],
+          summary: `⬆️ วาง WILD ซ้อนด้านบน (เปลี่ยนธาตุใหม่)`
+        };
+      }
+
+      const matchTypes = [];
+      const matchDetails = [];
+
+      // Validate TOP connection if belowCard exists
+      if (belowCard) {
+        if (belowCard.retired) {
+          return { legal: false, reason: 'บล็อกด้านล่างถูกปิดผนึกจากการใช้ WILD ก่อนหน้าแล้ว' };
+        }
+        if (isTopZeroBlocked(tx, ty, tz - 1)) {
+          return { legal: false, reason: 'ด้านบนนี้ถูกบล็อกด้วยไพ่ 0 (ZERO) เป็นเวลา 1 รอบ!' };
+        }
+        const expectedSuit = belowCard.getEffectiveSuit();
+        if (card.suit !== expectedSuit) {
+          return { legal: false, reason: `ด้านบนต้องตรงธาตุ ${SUIT_THAI[expectedSuit]}` };
+        }
+        matchTypes.push('TOP');
+        matchDetails.push(`⬆️ บน (${SUIT_THAI[expectedSuit]})`);
+      }
+
+      // Validate LEFT / NUMBER axis neighbors (ty - 1 and ty + 1)
+      const yNeighbors = [sideAnchor, sideForward].filter(Boolean);
+      for (let i = 0; i < yNeighbors.length; i++) {
+        const nb = yNeighbors[i];
+        if (card.number === null || nb.number === null || card.number !== nb.number) {
+          const nbLabel = nb.number !== null ? `เลข ${nb.number}` : 'ไม่มีตัวเลข';
+          return { legal: false, reason: `ด้านซ้ายต้องจับคู่ตัวเลขเดียวกัน (${nbLabel})` };
+        }
+      }
+      if (sideAnchor && !sideAnchor.retired) {
+        matchTypes.push('SIDE');
+        matchDetails.push(`⬅️ ซ้าย (เลข ${card.number})`);
+      }
+
+      // Validate RIGHT / FACE axis neighbors (tx - 1 and tx + 1)
+      const xNeighbors = [faceAnchor, faceForward].filter(Boolean);
+      for (let i = 0; i < xNeighbors.length; i++) {
+        const nb = xNeighbors[i];
+        if (card.face === null || nb.face === null || card.face !== nb.face) {
+          const nbLabel = nb.face ? `หน้า ${nb.face}` : 'ไม่มีอักษรหน้าไพ่';
+          return { legal: false, reason: `ด้านขวาต้องจับคู่หน้าไพ่เดียวกัน (${nbLabel})` };
+        }
+      }
+      if (faceAnchor && !faceAnchor.retired) {
+        matchTypes.push('FACE');
+        matchDetails.push(`➡️ ขวา (หน้า ${card.face})`);
+      }
+
+      if (matchTypes.length === 0) {
+        return { legal: false, reason: 'ไม่มีด้านที่จับคู่กันได้ในตำแหน่งนี้' };
+      }
+
+      const summary = matchTypes.length > 1
+        ? `✨ เชื่อม ${matchTypes.length} ด้านพร้อมกัน! (${matchDetails.join(' + ')})`
+        : matchDetails[0];
+
+      return {
+        legal: true,
+        matchTypes,
+        summary
+      };
+    }
+
+    function getLegalMovesForCard(card, handSize = 2) {
+      const moves = [];
+      const seen = new Set();
+      const keys = Object.keys(towerStructure);
+
+      keys.forEach(key => {
+        const anchor = towerStructure[key];
+        if (!anchor || anchor.retired) return;
+        const [x, y, z] = key.split(',').map(Number);
+
+        // The 3 exposed surfaces of anchor cube (x, y, z):
+        const candidates = [
+          { x: x, y: y, z: z + 1 }, // TOP surface (Suit)
+          { x: x, y: y + 1, z: z }, // LEFT/SIDE surface (Number)
+          { x: x + 1, y: y, z: z }  // RIGHT/FACE surface (Face J/Q/K/A)
+        ];
+
+        candidates.forEach(cand => {
+          const cKey = `${cand.x},${cand.y},${cand.z}`;
+          if (seen.has(cKey)) return;
+          seen.add(cKey);
+
+          const res = checkLegalMove(card, cand.x, cand.y, cand.z, handSize);
+          if (res.legal) {
+            moves.push({
+              x: cand.x,
+              y: cand.y,
+              z: cand.z,
+              matchTypes: res.matchTypes,
+              summary: res.summary
+            });
+          }
+        });
+      });
+
+      return moves;
+    }
+
+    /**************************************************************************
+     * PLAYERS, PREFERENCES & STATS
+     **************************************************************************/
+    class Player {
+      constructor(id, name, isBot = false, difficulty = 'medium') {
+        this.id = id;
+        this.name = name;
+        this.isBot = isBot;
+        this.difficulty = difficulty;
+        this.hand = [];
+        this.hasDeclaredUhOh = false;
+      }
+    }
+
+    let players = [];
+    let currentTurnIndex = 0;
+    let turnDirection = 1;
+    let drawPile = [];
+    let isGameOver = false;
+    let isTutorialMode = false;
+    let selectedHandCardId = null;
+    let localPlayerId = 'human';
+
+    let stats = { wins: 0, losses: 0 };
+
+    function loadStats() {
+      try {
+        const local = localStorage.getItem('spookstack_stats');
+        if (local) {
+          stats = JSON.parse(local);
+          document.getElementById('stats-wins').textContent = stats.wins || 0;
+          document.getElementById('stats-losses').textContent = stats.losses || 0;
+        }
+        const prefs = localStorage.getItem('spookstack_prefs');
+        if (prefs) {
+          const p = JSON.parse(prefs);
+          if (typeof p.soundEnabled === 'boolean') {
+            soundEnabled = p.soundEnabled;
+            document.getElementById('sound-toggle-btn').textContent = soundEnabled ? '🔊' : '🔇';
+          }
+          if (p.playerName) {
+            document.getElementById('player-name').value = p.playerName;
+          }
+        }
+      } catch (e) {}
+    }
+
+    function savePreferences() {
+      try {
+        const playerName = document.getElementById('player-name')?.value?.trim() || 'ผู้กล้าวิญญาณ';
+        localStorage.setItem('spookstack_prefs', JSON.stringify({
+          soundEnabled,
+          playerName
+        }));
+      } catch (e) {}
+    }
+
+    function saveStats() {
+      try {
+        localStorage.setItem('spookstack_stats', JSON.stringify(stats));
+        document.getElementById('stats-wins').textContent = stats.wins;
+        document.getElementById('stats-losses').textContent = stats.losses;
+      } catch (e) {}
+    }
+
+    /**************************************************************************
+     * CAMERA, PANNING & VIEWPORT CONTROLS
+     **************************************************************************/
+    let cameraRotationIndex = 0; // 0, 1, 2, 3
+    let cameraZoom = 1.0;
+    let cameraPanX = 0;
+    let cameraPanY = 0;
+    let isDraggingArena = false;
+    let dragStartX = 0;
+    let dragStartY = 0;
+
+    function setupArenaDragPan() {
+      const arena = document.getElementById('table-view');
+      const space = document.getElementById('isometric-space');
+      if (!arena || !space) return;
+
+      arena.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('.placement-preview-node') || e.target.closest('.control-btn') || e.target.closest('.arena-top-guide')) {
+          return;
+        }
+        isDraggingArena = true;
+        dragStartX = e.clientX - cameraPanX;
+        dragStartY = e.clientY - cameraPanY;
+        space.classList.add('dragging');
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        if (!isDraggingArena) return;
+        cameraPanX = Math.max(-280, Math.min(280, e.clientX - dragStartX));
+        cameraPanY = Math.max(-240, Math.min(240, e.clientY - dragStartY));
+        space.style.setProperty('--pan-x', `${cameraPanX}px`);
+        space.style.setProperty('--pan-y', `${cameraPanY}px`);
+      });
+
+      window.addEventListener('pointerup', () => {
+        if (isDraggingArena) {
+          isDraggingArena = false;
+          space.classList.remove('dragging');
+        }
+      });
+    }
+
+    function getRotatedCoords(x, y) {
+      switch (cameraRotationIndex) {
+        case 1: return { rx: -y, ry: x };
+        case 2: return { rx: -x, ry: -y };
+        case 3: return { rx: y, ry: -x };
+        default: return { rx: x, ry: y };
+      }
+    }
+
+    function rotateCamera(deg) {
+      const dir = deg > 0 ? 1 : -1;
+      cameraRotationIndex = (cameraRotationIndex + dir + 4) % 4;
+      renderBoard();
+      playSound('click');
+    }
+
+    function changeZoom(factor) {
+      cameraZoom = Math.min(1.85, Math.max(0.55, +(cameraZoom + factor).toFixed(2)));
+      const space = document.getElementById('isometric-space');
+      space.style.setProperty('--zoom', cameraZoom);
+      playSound('click');
+    }
+
+    function resetCamera() {
+      cameraRotationIndex = 0;
+      cameraZoom = 1.0;
+      cameraPanX = 0;
+      cameraPanY = 0;
+      const space = document.getElementById('isometric-space');
+      space.style.setProperty('--zoom', '1');
+      space.style.setProperty('--pan-x', '0px');
+      space.style.setProperty('--pan-y', '0px');
+      renderBoard();
+      playSound('click');
+    }
+
+    function toggleSimplifiedView() {
+      simplifiedView = !simplifiedView;
+      const space = document.getElementById('isometric-space');
+      const btn = document.getElementById('simplified-view-btn');
+      space.classList.toggle('simplified-mode', simplifiedView);
+      btn.style.borderColor = simplifiedView ? '#fde047' : '';
+      playSound('click');
+    }
+
+    function openRulesModal() {
+      document.getElementById('modal-rules').classList.add('active');
+      playSound('click');
+    }
+
+    function closeRulesModal() {
+      document.getElementById('modal-rules').classList.remove('active');
+      playSound('click');
+    }
+
+    /**************************************************************************
+     * INITIALIZATION & GAME MODES
+     **************************************************************************/
+    window.onload = function() {
+      loadStats();
+      setupArenaDragPan();
+      initBroadcastMultiplayer();
+      document.body.addEventListener('click', function() {
+        initAudio();
+      }, { once: true });
+    };
+
+    function switchScreen(screenId) {
+      document.querySelectorAll('.screen').forEach(scr => scr.classList.remove('active'));
+      document.getElementById(screenId).classList.add('active');
+      playSound('click');
+    }
+
+    let selectedBotCount = 2;
+    let selectedBotDiff = 'easy';
+
+    function setBotCount(count) {
+      selectedBotCount = count;
+      document.querySelectorAll('#bot-count-selector .toggle-item').forEach((item, idx) => {
+        item.classList.toggle('active', idx + 1 === count);
+      });
+      playSound('click');
+    }
+
+    function setBotDiff(diff) {
+      selectedBotDiff = diff;
+      const diffs = ['easy', 'medium', 'hard'];
+      document.querySelectorAll('#bot-diff-selector .toggle-item').forEach((item, idx) => {
+        item.classList.toggle('active', diffs[idx] === diff);
+      });
+      playSound('click');
+    }
+
+    function startSoloGame() {
+      isTutorialMode = false;
+      onlineRoomCode = '';
+      localPlayerId = 'human';
+      document.getElementById('tutorial-hud').style.display = 'none';
+
+      const playerNameInput = document.getElementById('player-name').value.trim() || 'ผู้กล้าวิญญาณ';
+      savePreferences();
+
+      const botNames = ['เคานต์แดร็กน้อย', 'ผีน้อยแคสเปอร์', 'มัมมี่ฟาโรห์', 'แม่มดวิสป์'];
+      players = [new Player('human', playerNameInput, false)];
+      for (let i = 1; i <= selectedBotCount; i++) {
+        players.push(new Player(`bot_${i}`, botNames[i - 1] || `วิญญาณบอท ${i}`, true, selectedBotDiff));
+      }
+
+      setupAndStartMatch();
+    }
+
+    function setupAndStartMatch() {
+      drawPile = initTower();
+      isGameOver = false;
+      currentTurnIndex = 0;
+      turnDirection = 1;
+      selectedHandCardId = null;
+      tutorialHistory = [];
+      resetCamera();
+
+      // Official STACCS dealing: 7 cards per player, or 5 cards when 5 players
+      const startHandSize = players.length >= 5 ? 5 : 7;
+      players.forEach(p => {
+        p.hand = [];
+        p.hasDeclaredUhOh = false;
+        for (let i = 0; i < startHandSize; i++) {
+          if (drawPile.length > 0) {
+            p.hand.push(drawPile.pop());
+          }
+        }
+      });
+
+      switchScreen('screen-game');
+      document.getElementById('online-room-indicator').style.display = onlineRoomCode ? 'flex' : 'none';
+      if (onlineRoomCode) {
+        document.getElementById('game-room-code-badge').textContent = onlineRoomCode;
+      }
+      document.getElementById('uh-oh-trigger-btn').style.display = isTutorialMode ? 'none' : 'inline-block';
+
+      renderBoard();
+      updateHUD();
+
+      if (players[currentTurnIndex] && players[currentTurnIndex].isBot) {
+        setTimeout(executeBotTurn, 1100);
+      }
+    }
+
+    /**************************************************************************
+     * SUB-PIXEL ISOMETRIC CUBE SVG RENDERER (86 x 100 exact coordinate grid)
+     * Vertices:
+     *   Top: (43,4), Right-Top: (83,27), Center: (43,50), Left-Top: (3,27)
+     *   Left-Bottom: (3,73), Center-Bottom: (43,96), Right-Bottom: (83,73)
+     * Exact Step Vectors:
+     *   +Z (TOP): dx = 0, dy = -46
+     *   +Y (LEFT/SIDE): dx = -40, dy = +23
+     *   +X (RIGHT/FACE): dx = +40, dy = +23
+     **************************************************************************/
+    function buildCubeSVG(card, options = {}) {
+      const effectiveSuit = card.getEffectiveSuit ? card.getEffectiveSuit() : (card.wildSuit || card.suit);
+      const topColor = getSuitColorHex(effectiveSuit);
+      const isWild = card.special === 'wild' && !card.wildSuit;
+      const hasNumber = card.number !== null && card.number !== undefined;
+      const hasFace = Boolean(card.face);
+      const isPreview = Boolean(options.isPreview);
+      const borderStroke = isPreview ? '#fde047' : '#140926';
+      const borderWidth = isPreview ? '2.4' : '1.9';
+      const numFontSize = hasNumber && card.number >= 10 ? '14.5' : '17';
+
+      return `
+        <svg viewBox="0 0 86 100" width="100%" height="100%" style="display:block; overflow:visible;">
+          <!-- TOP RHOMBUS (SUIT MATCH) -->
+          <polygon points="43,4 83,27 43,50 3,27" fill="${isWild ? 'url(#wildGrad)' : topColor}" stroke="${borderStroke}" stroke-width="${borderWidth}" stroke-linejoin="round" />
+          <polygon points="43,8 77,27 43,46 9,27" fill="none" stroke="rgba(255,255,255,0.34)" stroke-width="1.1" />
+
+          <!-- LEFT RHOMBUS (NUMBER 0-10 MATCH) -->
+          <polygon points="3,27 43,50 43,96 3,73" fill="url(#leftFaceGrad)" stroke="${isPreview ? '#38bdf8' : borderStroke}" stroke-width="${borderWidth}" stroke-linejoin="round" />
+          <line x1="6" y1="30" x2="41" y2="50" stroke="rgba(125,211,252,0.25)" stroke-width="1.1" />
+
+          <!-- RIGHT RHOMBUS (FACE J/Q/K/A MATCH) -->
+          <polygon points="43,50 83,27 83,73 43,96" fill="url(#rightFaceGrad)" stroke="${isPreview ? '#fde047' : (hasFace ? '#fb923c' : borderStroke)}" stroke-width="${borderWidth}" stroke-linejoin="round" />
+          <line x1="45" y1="50" x2="80" y2="30" stroke="rgba(253,224,71,0.22)" stroke-width="1.1" />
+
+          <!-- TOP SUIT MEDALLION (Exact centroid 43, 27) -->
+          <circle cx="43" cy="27" r="12.5" fill="rgba(17, 9, 33, 0.58)" stroke="rgba(255,255,255,0.62)" stroke-width="1.3" />
+          <text x="43" y="27.5" font-size="13" font-family="sans-serif" font-weight="bold" fill="#fff" dominant-baseline="central" text-anchor="middle">${isWild ? '🔮' : getSuitEmoji(effectiveSuit)}</text>
+
+          <!-- LEFT NUMBER BADGE (Exact centroid 23, 61.5) -->
+          ${hasNumber ? `
+            <rect x="10.5" y="48.5" width="25" height="26" rx="6.5" fill="url(#numBadgeGrad)" stroke="#38bdf8" stroke-width="1.7" />
+            <text x="23" y="62" font-size="${numFontSize}" font-family="Prompt, Kanit, sans-serif" font-weight="900" fill="#e0f2fe" stroke="#082f49" stroke-width="2" style="paint-order: stroke fill;" dominant-baseline="central" text-anchor="middle">${card.number}</text>
+          ` : `
+            <circle cx="23" cy="61.5" r="4.2" fill="rgba(216,180,254,0.16)" />
+          `}
+
+          <!-- RIGHT J/Q/K/A ROYAL BADGE (Exact centroid 63, 61.5) -->
+          ${hasFace ? `
+            <rect x="50" y="48" width="26" height="27" rx="7" fill="url(#faceBadgeGrad)" stroke="#ffffff" stroke-width="1.9" />
+            <text x="63" y="62" font-size="19" font-family="Prompt, Kanit, Arial Black, sans-serif" font-weight="900" fill="#2e1065" stroke="#ffffff" stroke-width="2.2" style="paint-order: stroke fill;" dominant-baseline="central" text-anchor="middle">${card.face}</text>
+          ` : `
+            <path d="M63,55.5 L64.8,59.7 L69,61.5 L64.8,63.3 L63,67.5 L61.2,63.3 L57,61.5 L61.2,59.7 Z" fill="rgba(216,180,254,0.16)" />
+          `}
+        </svg>
+      `;
+    }
+
+    function computeProjectedOffset(x, y, z) {
+      const { rx, ry } = getRotatedCoords(x, y);
+      return {
+        rx,
+        ry,
+        px: (rx - ry) * 40,
+        py: (rx + ry) * 23 - z * 46
+      };
+    }
+
+    function renderBoard() {
+      const container = document.getElementById('isometric-space');
+      if (!container) return;
+      container.innerHTML = '<div class="summoning-circle"></div>';
+
+      const keys = Object.keys(towerStructure);
+      let legalMoves = [];
+      let selectedCard = null;
+
+      const activePlayer = players[currentTurnIndex];
+      if (!isGameOver && activePlayer && activePlayer.id === localPlayerId && selectedHandCardId !== null) {
+        selectedCard = activePlayer.hand.find(c => c.id === selectedHandCardId) || null;
+        if (selectedCard) {
+          legalMoves = getLegalMovesForCard(selectedCard, activePlayer.hand.length);
+        }
+      }
+
+      // Compute auto-centering offset so the growing 3D STACC stays neatly framed in the middle
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      keys.forEach(key => {
+        const [x, y, z] = key.split(',').map(Number);
+        const { px, py } = computeProjectedOffset(x, y, z);
+        if (px < minX) minX = px;
+        if (px > maxX) maxX = px;
+        if (py < minY) minY = py;
+        if (py > maxY) maxY = py;
+      });
+      legalMoves.forEach(m => {
+        const { px, py } = computeProjectedOffset(m.x, m.y, m.z);
+        if (px < minX) minX = px;
+        if (px > maxX) maxX = px;
+        if (py < minY) minY = py;
+        if (py > maxY) maxY = py;
+      });
+
+      const midX = Number.isFinite(minX) ? (minX + maxX) / 2 : 0;
+      const midY = Number.isFinite(minY) ? (minY + maxY) / 2 : 0;
+      const baseOriginX = 167 - midX; // (420 - 86)/2 = 167
+      const baseOriginY = 160 - midY; // (420 - 100)/2 = 160
+
+      // Sort placed cards back-to-front so painter's algorithm + zIndex is 100% crisp
+      const sortedKeys = [...keys].sort((a, b) => {
+        const [ax, ay, az] = a.split(',').map(Number);
+        const [bx, by, bz] = b.split(',').map(Number);
+        const pa = computeProjectedOffset(ax, ay, az);
+        const pb = computeProjectedOffset(bx, by, bz);
+        return (az * 100 + pa.rx + pa.ry) - (bz * 100 + pb.rx + pb.ry);
+      });
+
+      sortedKeys.forEach(key => {
+        const [x, y, z] = key.split(',').map(Number);
+        const card = towerStructure[key];
+        const cubeEl = create3DIsometricCubeElement(card, x, y, z, baseOriginX, baseOriginY, key === lastPlacedCoordKey);
+        container.appendChild(cubeEl);
+      });
+
+      // Render Full 3D Ghost Cube Placement Previews for every valid target slot!
+      if (selectedCard && legalMoves.length > 0) {
+        legalMoves.forEach(move => {
+          const previewEl = createPlacementHighlightNode(selectedCard, move, baseOriginX, baseOriginY);
+          container.appendChild(previewEl);
+        });
+      }
+
+      updateLivePlacementHint(selectedCard, legalMoves);
+    }
+
+    function create3DIsometricCubeElement(card, x, y, z, originX, originY, animateDrop = false) {
+      const wrapper = document.createElement('div');
+      wrapper.className = `placement-node${card.retired ? ' retired-card' : ''}${animateDrop ? ' just-placed' : ''}`;
+
+      const { rx, ry, px, py } = computeProjectedOffset(x, y, z);
+      wrapper.style.left = `${originX + px}px`;
+      wrapper.style.top = `${originY + py}px`;
+      wrapper.style.zIndex = `${200 + z * 20 + (rx + ry) * 2}`;
+
+      let extraBadges = '';
+      if (isTopZeroBlocked(x, y, z)) {
+        extraBadges += `<div class="zero-lock-tag">🔒 ZERO บล็อก</div>`;
+      }
+      const shortSuit = getSuitEmoji(card.getEffectiveSuit());
+      const shortFace = card.face ? card.face : (card.number !== null ? card.number : 'W');
+      extraBadges += `<div class="coord-debug-tag">${shortSuit}${shortFace} (${x},${y},${z})</div>`;
+
+      wrapper.innerHTML = buildCubeSVG(card, { isPreview: false }) + extraBadges;
+      return wrapper;
+    }
+
+    function createPlacementHighlightNode(card, move, originX, originY) {
+      const wrapper = document.createElement('div');
+      wrapper.className = 'placement-preview-node';
+
+      const { rx, ry, px, py } = computeProjectedOffset(move.x, move.y, move.z);
+      wrapper.style.left = `${originX + px}px`;
+      wrapper.style.top = `${originY + py}px`;
+      // Ensure ghost cube renders cleanly at its true 3D depth (and pops to front on hover via CSS)
+      wrapper.style.zIndex = `${210 + move.z * 20 + (rx + ry) * 2}`;
+
+      let tagClass = 'slot-direction-tag';
+      let shortTag = '✨ วางจุดนี้';
+      if (move.matchTypes.length > 1) {
+        shortTag = `✨ เชื่อม ${move.matchTypes.length} ด้าน!`;
+      } else if (move.matchTypes[0] === 'TOP') {
+        tagClass += ' tag-top';
+        shortTag = '⬆️ ทับด้านบน (ธาตุ)';
+      } else if (move.matchTypes[0] === 'SIDE') {
+        tagClass += ' tag-side';
+        shortTag = `⬅️ ต่อซ้าย (เลข ${card.number})`;
+      } else if (move.matchTypes[0] === 'FACE') {
+        tagClass += ' tag-face';
+        shortTag = `➡️ ต่อขวา (หน้า ${card.face})`;
+      }
+
+      wrapper.innerHTML = `
+        <div class="${tagClass}">${shortTag}</div>
+        ${buildCubeSVG(card, { isPreview: true })}
+      `;
+
+      wrapper.onmouseenter = () => {
+        const hintEl = document.getElementById('live-placement-hint');
+        if (hintEl) {
+          hintEl.textContent = `🎯 ภาพจำลอง: ${move.summary} — คลิกที่บล็อกโปร่งแสงนี้เพื่อวางทันที!`;
+        }
+      };
+
+      wrapper.onmouseleave = () => {
+        const activePlayer = players[currentTurnIndex];
+        if (activePlayer) {
+          const moves = getLegalMovesForCard(card, activePlayer.hand.length);
+          updateLivePlacementHint(card, moves);
+        }
+      };
+
+      wrapper.onclick = (e) => {
+        e.stopPropagation();
+        executeCardPlacementAction(card, move.x, move.y, move.z);
+      };
+
+      return wrapper;
+    }
+
+    function updateLivePlacementHint(selectedCard, legalMoves) {
+      const hintEl = document.getElementById('live-placement-hint');
+      const attackEl = document.getElementById('attack-warning-pill');
+      if (!hintEl) return;
+
+      if (attackEl) {
+        if (pendingAttackCount > 0 && pendingAttackType) {
+          const f = pendingAttackType === 'jack' ? 'J' : 'K';
+          attackEl.style.display = 'block';
+          attackEl.textContent = `⚔️ ถูกโจมตีสะสม +${pendingAttackCount} ใบ! ลงไพ่ ${f} สวนกลับ หรือแตะกองจั่ว 💀 เพื่อรับไพ่`;
+        } else {
+          attackEl.style.display = 'none';
+        }
+      }
+
+      const activePlayer = players[currentTurnIndex];
+      if (!activePlayer || activePlayer.id !== localPlayerId) {
+        hintEl.textContent = `⏳ กำลังรอตาของ ${activePlayer ? activePlayer.name : '...'}...`;
+        return;
+      }
+
+      if (activeComboNumber !== null) {
+        hintEl.textContent = `⚡ คอมโบเลขซ้ำ! คุณสามารถลงไพ่เลข ${activeComboNumber} ต่อเนื่องได้อีก หรือกดปุ่ม "⏭️ จบเทิร์น" ด้านล่าง`;
+        return;
+      }
+
+      if (!selectedCard) {
+        hintEl.textContent = '👆 แตะเลือกไพ่ที่มีป้าย ✨ ในมือด้านล่าง เพื่อดูบล็อกจำลอง 3 มิติบนหอคอย';
+        return;
+      }
+
+      if (legalMoves.length === 0) {
+        if (selectedCard.special === 'wild' && activePlayer.hand.length <= 1) {
+          hintEl.textContent = '⚠️ ห้ามลงไพ่ WILD เป็นใบสุดท้ายในมือตามกติกา! เลือกใบอื่นหรือจั่วไพ่ที่กอง 💀';
+        } else {
+          hintEl.textContent = `⚠️ ${selectedCard.getLabelThai()} ไม่มีด้านที่ตรงกับหอคอยตอนนี้ — เลือกไพ่ใบอื่นที่มีป้าย ✨ หรือแตะกองจั่ว 💀`;
+        }
+      } else {
+        hintEl.textContent = `✅ พบจุดวางได้ ${legalMoves.length} จุด! ชี้หรือแตะที่ "บล็อกโปร่งแสง" บนหอคอยเพื่อวาง ${selectedCard.getLabelThai()}`;
+      }
+    }
+
+    /**************************************************************************
+     * UPDATE HUD & PLAYER HAND WITH PLAYABILITY BADGES
+     **************************************************************************/
+    function updateHUD() {
+      document.getElementById('deck-left-indicator').textContent = drawPile.length;
+      document.getElementById('deck-pile-count').textContent = drawPile.length;
+
+      const activePlayer = players[currentTurnIndex];
+      if (!activePlayer) return;
+
+      const lbl = document.getElementById('game-status-label');
+      lbl.textContent = `ตาของ: ${activePlayer.name}`;
+      lbl.style.color = activePlayer.id === localPlayerId ? '#fde047' : 'var(--accent-green)';
+
+      const dirLbl = document.getElementById('turn-direction-indicator');
+      dirLbl.textContent = turnDirection === 1
+        ? 'ทิศทางการเดิน: ตามเข็มนาฬิกา ➡️'
+        : 'ทิศทางการเดิน: ทวนเข็มนาฬิกา ⬅️';
+
+      const endComboBtn = document.getElementById('end-combo-btn');
+      if (endComboBtn) {
+        endComboBtn.style.display = (activePlayer.id === localPlayerId && activeComboNumber !== null) ? 'inline-flex' : 'none';
+      }
+
+      const undoBtn = document.getElementById('tutorial-undo-btn');
+      if (undoBtn) {
+        undoBtn.disabled = tutorialHistory.length === 0;
+      }
+
+      const oppPanel = document.getElementById('opponents-panel');
+      oppPanel.innerHTML = '';
+
+      players.forEach((p, idx) => {
+        if (p.id !== localPlayerId) {
+          const badge = document.createElement('div');
+          badge.className = `opponent-badge ${idx === currentTurnIndex ? 'active-turn' : ''}`;
+          badge.innerHTML = `
+            <div class="opponent-name">
+              <span>👻 ${p.name}</span>
+              ${p.hand.length === 1 ? '<span style="color:#fde047; font-size:0.75rem;">⚠️ เหลือ 1 ใบ!</span>' : ''}
+            </div>
+            <div class="opponent-cards">
+              ไพ่ในมือ: <strong>${p.hand.length}</strong> ใบ
+            </div>
+          `;
+          oppPanel.appendChild(badge);
+        }
+      });
+
+      const handScroll = document.getElementById('player-hand-scroll');
+      handScroll.innerHTML = '';
+
+      const localPlayer = players.find(p => p.id === localPlayerId);
+      if (!localPlayer) return;
+
+      document.getElementById('hand-count-lbl').textContent = localPlayer.hand.length;
+      const isMyTurn = activePlayer.id === localPlayerId && !isGameOver;
+
+      localPlayer.hand.forEach(card => {
+        const moves = isMyTurn ? getLegalMovesForCard(card, localPlayer.hand.length) : [];
+        const isPlayable = moves.length > 0;
+        const isCounter = isPlayable && pendingAttackCount > 0 && card.special === pendingAttackType;
+
+        const wrap = document.createElement('div');
+        let cls = 'hex-cube-wrapper';
+        if (selectedHandCardId === card.id) cls += ' selected';
+        if (isMyTurn && !isPlayable) cls += ' unplayable-card';
+        wrap.className = cls;
+        wrap.title = card.getLabelThai();
+        wrap.onclick = () => selectHandCard(card.id);
+
+        let badgeHTML = '';
+        if (isMyTurn && isCounter) {
+          badgeHTML = `<span class="hand-card-badge counter-badge">🛡️ สวนกลับ!</span>`;
+        } else if (isMyTurn && isPlayable) {
+          badgeHTML = `<span class="hand-card-badge">✨ ${moves.length} จุด</span>`;
+        }
+
+        wrap.innerHTML = `
+          ${badgeHTML}
+          <div class="iso-cube">
+            ${buildCubeSVG(card, { isPreview: false })}
+          </div>
+        `;
+        handScroll.appendChild(wrap);
+      });
+    }
+
+    function selectHandCard(cardId) {
+      const activePlayer = players[currentTurnIndex];
+      if (!activePlayer || activePlayer.id !== localPlayerId || isGameOver) return;
+
+      if (selectedHandCardId === cardId) {
+        selectedHandCardId = null;
+        playSound('click');
+      } else {
+        selectedHandCardId = cardId;
+        const card = activePlayer.hand.find(c => c.id === cardId);
+        if (card) {
+          const moves = getLegalMovesForCard(card, activePlayer.hand.length);
+          if (moves.length === 0) {
+            playSound('error');
+            const checkSample = card.special === 'wild' && activePlayer.hand.length <= 1
+              ? 'ห้ามลงไพ่ WILD เป็นใบสุดท้ายในมือ!'
+              : 'ไพ่ใบนี้ยังไม่มีด้านที่จับคู่กับหอคอยได้ในขณะนี้';
+            showMagicNotification(checkSample);
+          } else {
+            playSound('click');
+          }
+        }
+      }
+      renderBoard();
+      updateHUD();
+    }
+
+    /**************************************************************************
+     * GAMEPLAY ACTIONS, MULTI-NUMBER COMBO & OFFICIAL SPECIAL CARDS
+     **************************************************************************/
+    function saveTutorialSnapshot() {
+      if (!isTutorialMode) return;
+      const snapTower = {};
+      Object.keys(towerStructure).forEach(k => {
+        const c = towerStructure[k];
+        const copy = new Card(c.id, c.suit, c.number, c.face, c.special);
+        copy.wildSuit = c.wildSuit;
+        copy.retired = c.retired;
+        snapTower[k] = copy;
+      });
+      const snapHand = players[0].hand.map(c => new Card(c.id, c.suit, c.number, c.face, c.special));
+      tutorialHistory.push({
+        tower: snapTower,
+        hand: snapHand,
+        zeroBlockedTops: { ...zeroBlockedTops },
+        turnStepCounter,
+        lastPlacedCoordKey
+      });
+    }
+
+    function undoTutorialMove() {
+      if (!isTutorialMode || tutorialHistory.length === 0) return;
+      const prev = tutorialHistory.pop();
+      towerStructure = prev.tower;
+      players[0].hand = prev.hand;
+      zeroBlockedTops = prev.zeroBlockedTops;
+      turnStepCounter = prev.turnStepCounter;
+      lastPlacedCoordKey = prev.lastPlacedCoordKey;
+      activeComboNumber = null;
+      selectedHandCardId = null;
+      playSound('click');
+      showMagicNotification('↩️ ย้อนตาเดินกลับเรียบร้อย!');
+      renderBoard();
+      updateHUD();
+    }
+
+    function executeCardPlacementAction(card, x, y, z, fromRemote = false) {
+      if (isGameOver) return;
+      const activePlayer = players[currentTurnIndex];
+      if (!activePlayer) return;
+
+      const check = checkLegalMove(card, x, y, z, activePlayer.hand.length);
+      if (!check.legal) {
+        playSound('error');
+        showMagicNotification(check.reason);
+        return;
+      }
+
+      if (isTutorialMode) {
+        saveTutorialSnapshot();
+      }
+
+      const placedCard = hydrateCard(card);
+      towerStructure[`${x},${y},${z}`] = placedCard;
+      lastPlacedCoordKey = `${x},${y},${z}`;
+      turnStepCounter++;
+      playSound('place');
+
+      activePlayer.hand = activePlayer.hand.filter(c => c.id !== placedCard.id);
+      if (activePlayer.hand.length !== 1) {
+        activePlayer.hasDeclaredUhOh = false;
+      }
+      selectedHandCardId = null;
+
+      if (onlineRoomCode && !fromRemote) {
+        broadcastRoomAction({
+          type: 'place_card',
+          card: placedCard,
+          x,
+          y,
+          z,
+          playerId: activePlayer.id
+        });
+      }
+
+      processSpecialCardEffects(placedCard, x, y, z, fromRemote);
+    }
+
+    function processSpecialCardEffects(card, x, y, z, fromRemote = false) {
+      const activePlayer = players[currentTurnIndex];
+      const nextIndex = getNextPlayerIndex();
+      const nextPlayer = players[nextIndex];
+
+      // Check immediate victory first!
+      if (activePlayer.hand.length === 0) {
+        activeComboNumber = null;
+        pendingAttackCount = 0;
+        pendingAttackType = null;
+        renderBoard();
+        updateHUD();
+        triggerVictory(activePlayer);
+        return;
+      }
+
+      // 1. ZERO: Blocks TOP surface of this card for 1 round; reverses turn direction if 3+ players
+      if (card.special === 'zero') {
+        activeComboNumber = null;
+        zeroBlockedTops[`${x},${y},${z}`] = turnStepCounter + Math.max(2, players.length);
+        let msg = `🔒 เวท ZERO! บล็อกด้านบนของไพ่ใบนี้ 1 รอบ`;
+        if (players.length >= 3) {
+          turnDirection = -turnDirection;
+          msg += ' และสลับทิศทางการเดิน!';
+        }
+        showMagicNotification(msg);
+        playSound('magic');
+        advanceTurn();
+        return;
+      }
+
+      // 2. JACK: Cumulative +1 attack (next player can counter with J or draw penalty)
+      if (card.special === 'jack') {
+        activeComboNumber = null;
+        pendingAttackType = 'jack';
+        pendingAttackCount += 1;
+        showMagicNotification(`⚔️ เวท JACK! โจมตีทบยอดจั่ว +${pendingAttackCount} ใบใส่ ${nextPlayer.name}!`);
+        playSound('magic');
+        advanceTurn();
+        return;
+      }
+
+      // 3. KING: Cumulative +2 attack (next player can counter with K or draw penalty)
+      if (card.special === 'king') {
+        activeComboNumber = null;
+        pendingAttackType = 'king';
+        pendingAttackCount += 2;
+        showMagicNotification(`👑 ราชา KING! โจมตีทบยอดจั่ว +${pendingAttackCount} ใบใส่ ${nextPlayer.name}!`);
+        playSound('magic');
+        advanceTurn();
+        return;
+      }
+
+      // 4. QUEEN: Give 1 card from current player's hand to next player
+      if (card.special === 'queen') {
+        activeComboNumber = null;
+        if (activePlayer.hand.length > 0 && players.length > 1) {
+          if (activePlayer.id === localPlayerId && !fromRemote && activePlayer.hand.length > 1) {
+            openQueenGiftModal();
+            renderBoard();
+            updateHUD();
+            return;
+          } else {
+            // Auto-gift (1 card left or Bot chooses least-connected card)
+            const giftCard = chooseBotQueenGift(activePlayer);
+            applyQueenGift(activePlayer, nextPlayer, giftCard, false);
+            return;
+          }
+        }
+        advanceTurn();
+        return;
+      }
+
+      // 5. ACE: Player immediately takes another turn!
+      if (card.special === 'ace') {
+        activeComboNumber = null;
+        showMagicNotification(`⚡ พลัง ACE! ${activePlayer.name} ได้สิทธิ์เล่นต่อทันทีอีก 1 เทิร์น!`);
+        playSound('magic');
+        renderBoard();
+        updateHUD();
+        if (activePlayer.isBot) {
+          setTimeout(executeBotTurn, 1000);
+        }
+        return;
+      }
+
+      // 6. WILD: Retire previous cards, rotate STACC direction, and choose new TOP suit
+      if (card.special === 'wild') {
+        activeComboNumber = null;
+        Object.keys(towerStructure).forEach(k => {
+          if (k !== `${x},${y},${z}`) {
+            towerStructure[k].retired = true;
+          }
+        });
+        cameraRotationIndex = (cameraRotationIndex + 1) % 4;
+        pendingWildCoord = { x, y, z };
+
+        if (activePlayer.id === localPlayerId && !fromRemote) {
+          renderBoard();
+          updateHUD();
+          openWildSuitModal();
+          return;
+        } else if (!fromRemote) {
+          // Bot selects its strongest suit in hand
+          const suitCounts = { Phantom: 0, Vampire: 0, Mummy: 0, Wisp: 0 };
+          activePlayer.hand.forEach(c => {
+            if (c.suit && c.special !== 'wild') suitCounts[c.suit] = (suitCounts[c.suit] || 0) + 1;
+          });
+          const bestSuit = Object.keys(suitCounts).sort((a, b) => suitCounts[b] - suitCounts[a])[0] || 'Phantom';
+          card.wildSuit = bestSuit;
+          pendingWildCoord = null;
+          showMagicNotification(`🔮 ${activePlayer.name} ใช้ WILD หมุนหอคอยและเปลี่ยนธาตุเป็น ${SUIT_THAI[bestSuit]}!`);
+          playSound('magic');
+          advanceTurn();
+          return;
+        }
+        return;
+      }
+
+      // 7. Regular Number Card (2..10): Support official multi-matching number combo!
+      if (card.number !== null && card.number >= 2 && card.number <= 10 && !isTutorialMode) {
+        const sameNumPlayable = activePlayer.hand.filter(
+          c => c.number === card.number && !c.special && getLegalMovesForCard(c, activePlayer.hand.length).length > 0
+        );
+        if (sameNumPlayable.length > 0) {
+          if (activePlayer.id === localPlayerId && !fromRemote) {
+            activeComboNumber = card.number;
+            selectedHandCardId = sameNumPlayable[0].id;
+            showMagicNotification(`⚡ คอมโบเลข ${card.number}! วางเลข ${card.number} ต่อเนื่องได้ทันที หรือกด "จบเทิร์น"`);
+            renderBoard();
+            updateHUD();
+            return;
+          } else if (activePlayer.isBot && activePlayer.difficulty !== 'easy') {
+            activeComboNumber = card.number;
+            const nextComboCard = sameNumPlayable[0];
+            const nextMoves = getLegalMovesForCard(nextComboCard, activePlayer.hand.length);
+            if (nextMoves.length > 0) {
+              renderBoard();
+              updateHUD();
+              setTimeout(() => {
+                executeCardPlacementAction(nextComboCard, nextMoves[0].x, nextMoves[0].y, nextMoves[0].z);
+              }, 750);
+              return;
+            }
+          }
+        }
+      }
+
+      activeComboNumber = null;
+      advanceTurn();
+    }
+
+    function finishNumberComboTurn() {
+      if (activeComboNumber === null) return;
+      activeComboNumber = null;
+      selectedHandCardId = null;
+      playSound('click');
+      if (onlineRoomCode) {
+        broadcastRoomAction({ type: 'end_combo', playerId: localPlayerId });
+      }
+      advanceTurn();
+    }
+
+    function openQueenGiftModal() {
+      const modal = document.getElementById('modal-queen');
+      const container = document.getElementById('queen-gift-cards');
+      const me = players[currentTurnIndex];
+      const nextPlayer = players[getNextPlayerIndex()];
+      container.innerHTML = '';
+
+      me.hand.forEach(card => {
+        const wrap = document.createElement('div');
+        wrap.className = 'hex-cube-wrapper';
+        wrap.title = `ส่งมอบ ${card.getLabelThai()} ให้ ${nextPlayer.name}`;
+        wrap.innerHTML = `<div class="iso-cube">${buildCubeSVG(card, { isPreview: false })}</div>`;
+        wrap.onclick = () => {
+          modal.classList.remove('active');
+          applyQueenGift(me, nextPlayer, card, true);
+        };
+        container.appendChild(wrap);
+      });
+
+      modal.classList.add('active');
+    }
+
+    function chooseBotQueenGift(bot) {
+      // Gift a non-special card first so we don't hand strong specials to opponent
+      const regular = bot.hand.filter(c => !c.special);
+      return regular.length > 0 ? regular[0] : bot.hand[0];
+    }
+
+    function applyQueenGift(giver, receiver, giftCard, broadcast = false) {
+      if (!giftCard) {
+        advanceTurn();
+        return;
+      }
+      giver.hand = giver.hand.filter(c => c.id !== giftCard.id);
+      receiver.hand.push(hydrateCard(giftCard));
+      receiver.hasDeclaredUhOh = false;
+
+      if (onlineRoomCode && broadcast) {
+        broadcastRoomAction({
+          type: 'queen_gift',
+          playerId: giver.id,
+          card: giftCard
+        });
+      }
+
+      showMagicNotification(`👑 พิธีส่งส่วย QUEEN! ${giver.name} มอบไพ่ 1 ใบให้ ${receiver.name}`);
+      playSound('magic');
+
+      if (giver.hand.length === 0) {
+        renderBoard();
+        updateHUD();
+        triggerVictory(giver);
+        return;
+      }
+      advanceTurn();
+    }
+
+    function replenishDrawPileIfNeeded() {
+      if (drawPile.length > 0) return;
+      // Recycle retired cards (under WILD) if draw pile runs empty so long games never stall
+      const retiredKeys = Object.keys(towerStructure).filter(k => towerStructure[k].retired && k !== lastPlacedCoordKey);
+      if (retiredKeys.length > 2) {
+        const recycled = [];
+        retiredKeys.forEach(k => {
+          const c = towerStructure[k];
+          c.retired = false;
+          c.wildSuit = null;
+          recycled.push(c);
+          delete towerStructure[k];
+        });
+        drawPile = shuffle(recycled);
+      }
+    }
+
+    function drawCardsForPlayer(player, count) {
+      let drawnActual = 0;
+      for (let i = 0; i < count; i++) {
+        replenishDrawPileIfNeeded();
+        if (drawPile.length > 0) {
+          player.hand.push(drawPile.pop());
+          player.hasDeclaredUhOh = false;
+          drawnActual++;
+        }
+      }
+      return drawnActual;
+    }
+
+    function playerDrawAction() {
+      if (isGameOver) return;
+      const activePlayer = players[currentTurnIndex];
+      if (!activePlayer || activePlayer.id !== localPlayerId) return;
+
+      if (activeComboNumber !== null) {
+        finishNumberComboTurn();
+        return;
+      }
+
+      selectedHandCardId = null;
+
+      // If resolving an incoming J/K attack stack: draw the cumulative penalty
+      if (pendingAttackCount > 0) {
+        const penalty = pendingAttackCount;
+        pendingAttackCount = 0;
+        pendingAttackType = null;
+        drawCardsForPlayer(activePlayer, penalty);
+        playSound('place');
+        showMagicNotification(`รับผลโจมตี! จั่วไพ่สะสม +${penalty} ใบ`);
+        if (onlineRoomCode) {
+          broadcastRoomAction({ type: 'resolve_attack_draw', count: penalty, playerId: localPlayerId });
+        }
+        advanceTurn();
+        return;
+      }
+
+      replenishDrawPileIfNeeded();
+      if (drawPile.length > 0) {
+        drawCardsForPlayer(activePlayer, 1);
+        playSound('place');
+        showMagicNotification('จั่วไพ่วิญญาณดวงใหม่ 1 ใบ!');
+        if (onlineRoomCode) {
+          broadcastRoomAction({ type: 'draw_card', playerId: localPlayerId });
+        }
+        if (!isTutorialMode) {
+          advanceTurn();
+        } else {
+          renderBoard();
+          updateHUD();
+        }
+      } else {
+        showMagicNotification('กองจั่วว่างเปล่าแล้ว — ข้ามเทิร์น!');
+        if (!isTutorialMode) advanceTurn();
+      }
+    }
+
+    function advanceTurn() {
+      activeComboNumber = null;
+      selectedHandCardId = null;
+      if (players.length > 1) {
+        currentTurnIndex = getNextPlayerIndex();
+      }
+      renderBoard();
+      updateHUD();
+
+      const nextPlayer = players[currentTurnIndex];
+      if (!isGameOver && nextPlayer && nextPlayer.isBot) {
+        setTimeout(executeBotTurn, 1050);
+      }
+    }
+
+    function getNextPlayerIndex() {
+      if (players.length === 0) return 0;
+      let idx = (currentTurnIndex + turnDirection) % players.length;
+      if (idx < 0) idx += players.length;
+      return idx;
+    }
+
+    /**************************************************************************
+     * UH OH! RULE (อุ๊ยคุณพระ! — Penalty of 3 cards if omitted on 1 card left)
+     **************************************************************************/
+    function declareUhOh() {
+      if (isGameOver) return;
+      const me = players.find(p => p.id === localPlayerId);
+      if (!me) return;
+
+      // Also allow catching an opponent who has 1 card left and forgot!
+      const carelessOpp = players.find(p => p.id !== localPlayerId && p.hand.length === 1 && !p.hasDeclaredUhOh);
+      if (carelessOpp) {
+        drawCardsForPlayer(carelessOpp, 3);
+        carelessOpp.hasDeclaredUhOh = false;
+        playSound('magic');
+        showMagicNotification(`🚨 จับผิดสำเร็จ! ${carelessOpp.name} ลืมขาน "อุ๊ยคุณพระ!" ถูกทำโทษจั่ว 3 ใบ!`);
+        renderBoard();
+        updateHUD();
+        return;
+      }
+
+      if (me.hand.length === 1) {
+        me.hasDeclaredUhOh = true;
+        playSound('magic');
+        showMagicNotification('🚨 "อุ๊ยคุณพระ!" (UH OH!) ประกาศสำเร็จอย่างปลอดภัย!');
+        if (onlineRoomCode) {
+          broadcastRoomAction({ type: 'uh_oh', playerId: localPlayerId });
+        }
+      } else {
+        playSound('error');
+        showMagicNotification('ประกาศได้เมื่อคุณเหลือไพ่ 1 ใบ (หรือใช้จับผิดคู่แข่งที่เหลือ 1 ใบ)!');
+      }
+    }
+
+    function checkAndApplyUhOhPenalty() {
+      if (isTutorialMode) return;
+      const me = players.find(p => p.id === localPlayerId);
+      if (me && me.hand.length === 1 && !me.hasDeclaredUhOh) {
+        drawCardsForPlayer(me, 3);
+        showMagicNotification('😱 โดนจับผิด! คุณเหลือไพ่ 1 ใบแต่ลืมกด "อุ๊ยคุณพระ!" โดนโทษจั่วเพิ่ม 3 ใบ!');
+        playSound('error');
+        updateHUD();
+      }
+    }
+
+    /**************************************************************************
+     * WILD MODAL / SUIT SELECTION
+     **************************************************************************/
+    function openWildSuitModal() {
+      document.getElementById('modal-wild').classList.add('active');
+    }
+
+    function chooseWildSuitPrompt() {
+      openWildSuitModal();
+    }
+
+    function setWildSuitSelected(suit) {
+      document.getElementById('modal-wild').classList.remove('active');
+      if (pendingWildCoord) {
+        const key = `${pendingWildCoord.x},${pendingWildCoord.y},${pendingWildCoord.z}`;
+        if (towerStructure[key]) {
+          towerStructure[key].wildSuit = suit;
+        }
+        pendingWildCoord = null;
+      }
+      showMagicNotification(`🔮 หมุนหอคอยและเปลี่ยนธาตุเป็น: ${SUIT_THAI[suit]}!`);
+      playSound('magic');
+
+      if (onlineRoomCode) {
+        broadcastRoomAction({
+          type: 'wild_suit',
+          suit,
+          coordKey: lastPlacedCoordKey,
+          playerId: localPlayerId
+        });
+      }
+
+      advanceTurn();
+    }
+
+    /**************************************************************************
+     * SPATIAL BOT AI (Easy / Medium / Hard — Honest, Non-Cheating)
+     **************************************************************************/
+    function executeBotTurn() {
+      if (isGameOver) return;
+      const bot = players[currentTurnIndex];
+      if (!bot || !bot.isBot) return;
+
+      checkAndApplyUhOhPenalty();
+
+      // If under a J/K attack, check if bot can legally counter!
+      if (pendingAttackCount > 0 && pendingAttackType) {
+        const counterPlays = [];
+        bot.hand.forEach(card => {
+          if (card.special === pendingAttackType) {
+            const moves = getLegalMovesForCard(card, bot.hand.length);
+            moves.forEach(m => counterPlays.push({ card, move: m }));
+          }
+        });
+
+        if (counterPlays.length > 0 && (bot.difficulty !== 'easy' || Math.random() > 0.35)) {
+          const chosen = counterPlays[0];
+          maybeBotDeclareUhOh(bot);
+          executeCardPlacementAction(chosen.card, chosen.move.x, chosen.move.y, chosen.move.z);
+          return;
+        } else {
+          const pen = pendingAttackCount;
+          pendingAttackCount = 0;
+          pendingAttackType = null;
+          drawCardsForPlayer(bot, pen);
+          playSound('place');
+          showMagicNotification(`${bot.name} ไม่มีการ์ดสวนกลับ รับโทษจั่ว +${pen} ใบ!`);
+          advanceTurn();
+          return;
+        }
+      }
+
+      const allPossiblePlays = [];
+      bot.hand.forEach(card => {
+        const moves = getLegalMovesForCard(card, bot.hand.length);
+        moves.forEach(m => allPossiblePlays.push({ card, move: m }));
+      });
+
+      if (allPossiblePlays.length > 0) {
+        let chosen = allPossiblePlays[0];
+
+        if (bot.difficulty === 'easy') {
+          chosen = allPossiblePlays[Math.floor(Math.random() * allPossiblePlays.length)];
+        } else if (bot.difficulty === 'medium') {
+          // Prefer multi-surface matches or offensive specials
+          allPossiblePlays.sort((a, b) => scoreBotPlay(bot, b, false) - scoreBotPlay(bot, a, false));
+          chosen = allPossiblePlays[0];
+        } else {
+          // Hard AI: evaluates hand synergy, duplicate numbers for combos, multi-surface blocks & specials
+          allPossiblePlays.sort((a, b) => scoreBotPlay(bot, b, true) - scoreBotPlay(bot, a, true));
+          chosen = allPossiblePlays[0];
+        }
+
+        maybeBotDeclareUhOh(bot);
+        executeCardPlacementAction(chosen.card, chosen.move.x, chosen.move.y, chosen.move.z);
+      } else {
+        if (drawPile.length > 0 || Object.keys(towerStructure).length > 3) {
+          drawCardsForPlayer(bot, 1);
+          showMagicNotification(`${bot.name} ไม่มีช่องลง จึงจั่วไพ่ 1 ใบ`);
+          playSound('place');
+        }
+        advanceTurn();
+      }
+    }
+
+    function scoreBotPlay(bot, play, isHard) {
+      let score = 0;
+      const { card, move } = play;
+      // Multi-surface coverage bonus
+      score += (move.matchTypes.length - 1) * 18;
+      // Prefer keeping WILD for emergencies unless hand needs suit shift
+      if (card.special === 'wild') score -= 12;
+      if (card.special === 'ace') score += 20;
+      if (card.special === 'king') score += 16;
+      if (card.special === 'jack') score += 12;
+      if (card.special === 'queen' && bot.hand.length >= 2) score += 15;
+      if (card.special === 'zero') score += 9;
+
+      if (isHard) {
+        // Prefer playing numbers where bot holds duplicates (enables immediate combo!)
+        if (card.number !== null) {
+          const dupCount = bot.hand.filter(c => c.number === card.number).length;
+          if (dupCount >= 2) score += 25;
+        }
+        // Prefer ending on a suit that bot holds more of in hand
+        const sameSuitInHand = bot.hand.filter(c => c.id !== card.id && c.suit === card.suit).length;
+        score += sameSuitInHand * 6;
+      }
+      return score;
+    }
+
+    function maybeBotDeclareUhOh(bot) {
+      if (bot.hand.length === 2) {
+        // Easy bots occasionally forget UH OH so observant human players can catch them!
+        const forgetChance = bot.difficulty === 'easy' ? 0.25 : 0.0;
+        bot.hasDeclaredUhOh = Math.random() >= forgetChance;
+        if (bot.hasDeclaredUhOh) {
+          setTimeout(() => {
+            showMagicNotification(`👻 ${bot.name}: "อุ๊ยคุณพระ! (UH OH!)"`);
+          }, 350);
+        }
+      }
+    }
+
+    /**************************************************************************
+     * VICTORY / END OF MATCH
+     **************************************************************************/
+    function triggerVictory(winner) {
+      if (isGameOver) return;
+      isGameOver = true;
+      playSound('win');
+
+      if (!isTutorialMode) {
+        if (winner.id === localPlayerId) {
+          stats.wins++;
+        } else {
+          stats.losses++;
+        }
+        saveStats();
+      }
+
+      document.getElementById('winner-name-lbl').textContent = winner.name;
+      const scoreboard = document.getElementById('victory-scoreboard');
+      scoreboard.innerHTML = '';
+
+      const sorted = [...players].sort((a, b) => a.hand.length - b.hand.length);
+      sorted.forEach((p, index) => {
+        const row = document.createElement('div');
+        row.style.display = 'flex';
+        row.style.justifyContent = 'space-between';
+        row.style.padding = '8px 0';
+        row.style.borderBottom = index < sorted.length - 1 ? '1px solid rgba(255,255,255,0.08)' : 'none';
+        row.innerHTML = `
+          <span>🏅 อันดับที่ ${index + 1}: ${p.name}</span>
+          <span style="color:var(--text-muted);">เหลือไพ่ ${p.hand.length} ใบ</span>
+        `;
+        scoreboard.appendChild(row);
+      });
+
+      setTimeout(() => {
+        switchScreen('screen-game-over');
+      }, 450);
+    }
+
+    function rematchGame() {
+      setupAndStartMatch();
+    }
+
+    /**************************************************************************
+     * INTERACTIVE TUTORIAL MODE (Teaches all 3 surfaces, blocking & undo)
+     **************************************************************************/
+    let tutorialIndex = 0;
+    const tutorialSteps = [
+      {
+        title: 'บทที่ 1/4: กฎเหล็ก 3 ด้านของลูกบาศก์วิญญาณ',
+        text: 'ไพ่ทุกใบเป็นลูกบาศก์ 3 มิติที่มี 3 ด้าน: ⬆️ ด้านบน (ธาตุสี), ⬅️ ด้านซ้าย (ตัวเลข 0–10), และ ➡️ ด้านขวา (หน้าไพ่ J Q K A) ลองแตะเลือกไพ่ในมือด้านล่าง จะเห็น "บล็อกโปร่งแสง" แสดงจุดที่วางได้ทันที!'
+      },
+      {
+        title: 'บทที่ 2/4: ทดลองวางซ้อนด้านบน (⬆️ TOP) และต่อด้านซ้าย (⬅️ SIDE)',
+        text: 'บล็อกฐานคือ แฟนทอม 💜 เลข 5 — ลองเลือกไพ่ "แฟนทอม เลข 7" เพื่อวางซ้อนด้านบน (⬆️ ธาตุตรงกัน) หรือเลือก "แวมไพร์ เลข 5" เพื่อวางต่อขยายด้านซ้าย (⬅️ เลข 5 ตรงกัน)! กดปุ่ม "↩️ ย้อนตาเดิน" เพื่อทดลองซ้ำได้ตลอด'
+      },
+      {
+        title: 'บทที่ 3/4: การต่อด้านขวา (➡️ FACE) และด้านที่ถูกทับ',
+        text: 'ไพ่ J, Q, K, A จะมีตราอักษรสีทองอยู่ด้านขวา (ไม่มีตัวเลขด้านซ้าย) เมื่อมีไพ่ J อยู่บนหอคอย คุณสามารถนำไพ่ J ธาตุใดก็ได้มาวางต่อด้านขวา (➡️) เพื่อจับคู่หน้าไพ่ และใช้สวนกลับการโจมตีได้ด้วย!'
+      },
+      {
+        title: 'บทที่ 4/4: พลังไพ่พิเศษ & กฎ "อุ๊ยคุณพระ!"',
+        text: 'ไพ่ 0 บล็อกด้านบน 1 รอบ • J โจมตี +1 • K โจมตี +2 • Q ส่งมอบไพ่ 1 ใบให้คนถัดไป • A เล่นซ้ำอีกตา • WILD หมุนหอคอยเปลี่ยนธาตุใหม่ (ห้ามลงใบสุดท้าย) และเมื่อเหลือ 1 ใบอย่าลืมกด 🚨 "อุ๊ยคุณพระ!"'
+      }
+    ];
+
+    function startInteractiveTutorial() {
+      isTutorialMode = true;
+      onlineRoomCode = '';
+      localPlayerId = 'human';
+      tutorialIndex = 0;
+      tutorialHistory = [];
+
+      switchScreen('screen-game');
+      document.getElementById('tutorial-hud').style.display = 'flex';
+      document.getElementById('uh-oh-trigger-btn').style.display = 'none';
+      document.getElementById('online-room-indicator').style.display = 'none';
+
+      towerStructure = {};
+      zeroBlockedTops = {};
+      turnStepCounter = 0;
+      pendingAttackCount = 0;
+      pendingAttackType = null;
+      activeComboNumber = null;
+      isGameOver = false;
+      currentTurnIndex = 0;
+      turnDirection = 1;
+
+      towerStructure['0,0,0'] = new Card(900, 'Phantom', 5, null, null);
+      lastPlacedCoordKey = '0,0,0';
+      drawPile = createOfficialSpookStackDeck().slice(0, 12);
+
+      players = [new Player('human', 'ผู้ฝึกวิชาวิญญาณ', false)];
+      players[0].hand = [
+        new Card(901, 'Phantom', 7, null, null),
+        new Card(902, 'Vampire', 5, null, null),
+        new Card(903, 'Phantom', null, 'J', 'jack'),
+        new Card(904, 'Mummy', null, 'J', 'jack'),
+        new Card(905, 'Wisp', 0, null, 'zero')
+      ];
+      selectedHandCardId = 901;
+
+      resetCamera();
+      renderBoard();
+      updateHUD();
+      showTutorialStep();
+    }
+
+    function tutorialStep(dir) {
+      tutorialIndex += dir;
+      if (tutorialIndex < 0) tutorialIndex = 0;
+      if (tutorialIndex >= tutorialSteps.length) {
+        isTutorialMode = false;
+        document.getElementById('tutorial-hud').style.display = 'none';
+        switchScreen('screen-main-menu');
+        return;
+      }
+      playSound('click');
+      showTutorialStep();
+    }
+
+    function showTutorialStep() {
+      const step = tutorialSteps[tutorialIndex];
+      document.getElementById('tutorial-title').textContent = step.title;
+      document.getElementById('tutorial-text').textContent = step.text;
+
+      const dots = document.getElementById('tutorial-dots');
+      dots.innerHTML = '';
+      tutorialSteps.forEach((_, idx) => {
+        const dot = document.createElement('span');
+        dot.className = `tutorial-dot ${idx === tutorialIndex ? 'active' : ''}`;
+        dots.appendChild(dot);
+      });
+
+      document.getElementById('tutorial-prev-btn').disabled = tutorialIndex === 0;
+      document.getElementById('tutorial-next-btn').textContent =
+        tutorialIndex === tutorialSteps.length - 1 ? 'พร้อมลุยจริง!' : 'ถัดไป';
+    }
+
+    /**************************************************************************
+     * SERVERLESS P2P ROOM MULTIPLAYER (WebRTC + Local/Cross-Tab BroadcastChannel)
+     * Honest status & host-authoritative sync with 5-character room codes.
+     **************************************************************************/
+    let onlineRoomCode = '';
+    let isMultiplayerHost = false;
+    let roomChannel = null;
+
+    function initBroadcastMultiplayer() {
+      // Ready on demand per room code
+    }
+
+    function openMultiplayerMenu() {
+      document.getElementById('p2p-error-panel').style.display = 'none';
+      switchScreen('screen-multiplayer');
+    }
+
+    function generateRoomCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let code = '';
+      for (let i = 0; i < 5; i++) {
+        code += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      return code;
+    }
+
+    function connectRoomChannel(code) {
+      if (roomChannel) {
+        try { roomChannel.close(); } catch (e) {}
+        roomChannel = null;
+      }
+      if (typeof BroadcastChannel !== 'undefined') {
+        roomChannel = new BroadcastChannel(`spookstack_p2p_${code}`);
+        roomChannel.onmessage = (ev) => {
+          if (ev && ev.data) handleOnlineSignal(ev.data);
+        };
+      }
+    }
+
+    function broadcastRoomAction(payload) {
+      if (!roomChannel) return;
+      try {
+        roomChannel.postMessage(payload);
+      } catch (e) {}
+    }
+
+    function createOnlineRoom() {
+      onlineRoomCode = generateRoomCode();
+      isMultiplayerHost = true;
+      localPlayerId = 'p2p_host';
+
+      const nick = document.getElementById('p2p-name').value.trim() || 'โฮสต์จอมเวท';
+      players = [new Player('p2p_host', nick, false)];
+
+      connectRoomChannel(onlineRoomCode);
+      document.getElementById('lobby-code-val').textContent = onlineRoomCode;
+      document.getElementById('start-online-btn').disabled = true;
+      switchScreen('screen-lobby-wait');
+      refreshLobbyPlayersList();
+    }
+
+    function joinOnlineRoom() {
+      const input = document.getElementById('join-room-code').value.trim().toUpperCase();
+      if (input.length !== 5) {
+        showP2PError('กรุณาระบุรหัสห้องให้ครบ 5 ตัวอักษร!');
+        return;
+      }
+
+      onlineRoomCode = input;
+      isMultiplayerHost = false;
+      const nick = document.getElementById('p2p-name').value.trim() || 'นักล่าวิญญาณ';
+      localPlayerId = 'p2p_' + nick + '_' + Math.floor(Math.random() * 900 + 100);
+      players = [new Player(localPlayerId, nick, false)];
+
+      connectRoomChannel(onlineRoomCode);
+      document.getElementById('lobby-code-val').textContent = onlineRoomCode;
+      document.getElementById('start-online-btn').disabled = true;
+      switchScreen('screen-lobby-wait');
+      refreshLobbyPlayersList();
+
+      broadcastRoomAction({ type: 'join', id: localPlayerId, name: nick });
+    }
+
+    function showP2PError(msg) {
+      const err = document.getElementById('p2p-error-panel');
+      err.style.display = 'flex';
+      document.getElementById('p2p-error-text').textContent = msg;
+    }
+
+    function copyRoomCode() {
+      if (navigator.clipboard && onlineRoomCode) {
+        navigator.clipboard.writeText(onlineRoomCode).then(() => {
+          showMagicNotification(`คัดลอกรหัสห้อง ${onlineRoomCode} แล้ว!`);
+        }).catch(() => {});
+      }
+    }
+
+    function handleOnlineSignal(payload) {
+      if (!payload || !payload.type) return;
+
+      if (payload.type === 'join' && isMultiplayerHost) {
+        const existing = players.find(p => p.name === payload.name);
+        if (existing) {
+          existing.id = payload.id;
+        } else if (players.length < 5) {
+          players.push(new Player(payload.id, payload.name, false));
+        }
+        refreshLobbyPlayersList();
+        document.getElementById('start-online-btn').disabled = players.length < 2;
+        broadcastRoomAction({
+          type: 'lobby_sync',
+          list: players.map(p => ({ id: p.id, name: p.name }))
+        });
+        playSound('magic');
+      } else if (payload.type === 'lobby_sync' && !isMultiplayerHost) {
+        players = payload.list.map(p => new Player(p.id, p.name, false));
+        refreshLobbyPlayersList();
+      } else if (payload.type === 'start_state' && !isMultiplayerHost) {
+        // Receive authoritative initial state from Host
+        towerStructure = {};
+        Object.keys(payload.tower).forEach(k => {
+          towerStructure[k] = hydrateCard(payload.tower[k]);
+        });
+        drawPile = payload.drawPile.map(hydrateCard);
+        players = payload.players.map(p => {
+          const pl = new Player(p.id, p.name, false);
+          pl.hand = p.hand.map(hydrateCard);
+          return pl;
+        });
+        currentTurnIndex = 0;
+        turnDirection = 1;
+        isGameOver = false;
+        switchScreen('screen-game');
+        document.getElementById('online-room-indicator').style.display = 'flex';
+        document.getElementById('game-room-code-badge').textContent = onlineRoomCode;
+        document.getElementById('uh-oh-trigger-btn').style.display = 'inline-block';
+        renderBoard();
+        updateHUD();
+      } else if (payload.type === 'place_card' && payload.playerId !== localPlayerId) {
+        executeCardPlacementAction(hydrateCard(payload.card), payload.x, payload.y, payload.z, true);
+      } else if (payload.type === 'draw_card' && payload.playerId !== localPlayerId) {
+        const sender = players.find(p => p.id === payload.playerId);
+        if (sender) {
+          drawCardsForPlayer(sender, 1);
+          playSound('place');
+          advanceTurn();
+        }
+      } else if (payload.type === 'resolve_attack_draw' && payload.playerId !== localPlayerId) {
+        const sender = players.find(p => p.id === payload.playerId);
+        if (sender) {
+          pendingAttackCount = 0;
+          pendingAttackType = null;
+          drawCardsForPlayer(sender, payload.count || 1);
+          playSound('place');
+          advanceTurn();
+        }
+      } else if (payload.type === 'wild_suit' && payload.playerId !== localPlayerId) {
+        if (payload.coordKey && towerStructure[payload.coordKey]) {
+          towerStructure[payload.coordKey].wildSuit = payload.suit;
+        }
+        pendingWildCoord = null;
+        showMagicNotification(`🔮 เปลี่ยนธาตุหอคอยเป็น: ${SUIT_THAI[payload.suit]}`);
+        playSound('magic');
+        advanceTurn();
+      } else if (payload.type === 'queen_gift' && payload.playerId !== localPlayerId) {
+        const giver = players.find(p => p.id === payload.playerId);
+        const receiver = players[getNextPlayerIndex()];
+        if (giver && receiver) {
+          applyQueenGift(giver, receiver, hydrateCard(payload.card), false);
+        }
+      } else if (payload.type === 'end_combo' && payload.playerId !== localPlayerId) {
+        activeComboNumber = null;
+        advanceTurn();
+      } else if (payload.type === 'uh_oh' && payload.playerId !== localPlayerId) {
+        const sender = players.find(p => p.id === payload.playerId);
+        if (sender) {
+          sender.hasDeclaredUhOh = true;
+          showMagicNotification(`🚨 ${sender.name}: "อุ๊ยคุณพระ! (UH OH!)"`);
+          playSound('magic');
+        }
+      }
+    }
+
+    function refreshLobbyPlayersList() {
+      const list = document.getElementById('lobby-players-list');
+      list.innerHTML = '';
+      players.forEach((p, idx) => {
+        const row = document.createElement('div');
+        row.className = `player-row ${idx === 0 ? 'host' : ''}`;
+        row.textContent = p.name + (p.id === localPlayerId ? ' (คุณ)' : '');
+        list.appendChild(row);
+      });
+      if (players.length === 1) {
+        const info = document.createElement('div');
+        info.style.fontSize = '0.78rem';
+        info.style.color = 'var(--text-muted)';
+        info.style.textAlign = 'center';
+        info.style.paddingTop = '6px';
+        info.textContent = '💡 เปิดอีกแท็บในเบราว์เซอร์แล้วใส่รหัสห้องเดียวกันเพื่อทดสอบเล่น P2P แบบเรียลไทม์ได้ทันที!';
+        list.appendChild(info);
+      }
+    }
+
+    function leaveLobby() {
+      if (roomChannel) {
+        try { roomChannel.close(); } catch (e) {}
+        roomChannel = null;
+      }
+      onlineRoomCode = '';
+      switchScreen('screen-main-menu');
+    }
+
+    function startOnlineGame() {
+      if (!isMultiplayerHost || players.length < 2) return;
+      setupAndStartMatch();
+      broadcastRoomAction({
+        type: 'start_state',
+        tower: towerStructure,
+        drawPile,
+        players
+      });
+    }
+
+    /**************************************************************************
+     * VISUAL NOTIFICATIONS & NON-BLOCKING EXIT MODAL
+     **************************************************************************/
+    let magicToastTimer = null;
+    function showMagicNotification(text) {
+      const el = document.getElementById('magic-notification');
+      if (!el) return;
+      el.textContent = text;
+      el.classList.add('show');
+      if (magicToastTimer) clearTimeout(magicToastTimer);
+      magicToastTimer = setTimeout(() => {
+        el.classList.remove('show');
+      }, 3200);
+    }
+
+    function exitGameConfirm() {
+      document.getElementById('modal-exit').classList.add('active');
+      playSound('click');
+    }
+
+    function closeExitModal() {
+      document.getElementById('modal-exit').classList.remove('active');
+      playSound('click');
+    }
+
+    function confirmExitGame() {
+      document.getElementById('modal-exit').classList.remove('active');
+      isGameOver = true;
+      isTutorialMode = false;
+      document.getElementById('tutorial-hud').style.display = 'none';
+      switchScreen('screen-main-menu');
+    }
+  </script>
+</body>
+</html>
